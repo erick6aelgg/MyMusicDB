@@ -1,5 +1,6 @@
 using System; 
 using System.IO; //Entrada y salida de archivos
+using System.Text; //Para StringBuilder
 using System.Collections.Generic; //Lista
 
 namespace MusicalDataBase.app;
@@ -26,7 +27,6 @@ public class Miner
                     {
                         Console.WriteLine(new string('-', 40));
                         ReadLabels(file);
-                        Console.WriteLine(new string('-', 40));
                     }
                 }
             }
@@ -44,7 +44,17 @@ public class Miner
     private void ReadLabels(string mp3File){
         try
         {
-            Console.WriteLine(mp3File);
+            TagLib.File file = TagLib.File.Create(mp3File);
+            StringBuilder mp3Info = new StringBuilder();
+
+            mp3Info.AppendLine($"Intérprete: {ReadPerformer(file)}");
+            mp3Info.AppendLine($"Título: {ReadTitle(file)}");
+            mp3Info.AppendLine($"Álbum: {ReadAlbum(file)}");
+            mp3Info.AppendLine($"Año de grabación: {ReadRecordingTime(file)}");
+            mp3Info.AppendLine($"Género: {ReadGenre(file)}");
+            mp3Info.AppendLine($"Número de pista: {ReadTrackNumber(file)}");
+
+            Console.WriteLine(mp3Info.ToString());
         }
         catch(UnauthorizedAccessException ex)
         {
@@ -54,6 +64,56 @@ public class Miner
         {
             Console.WriteLine($"Se pordujo un error en la lectura de archivos: {ex.Message}");
         }
+    }
+
+    ///TPE1 - Lead performer(s)/Soloist(s).
+    private string ReadPerformer(TagLib.File file)
+    {
+        return file.Tag.Performers.Length > 0 ? file.Tag.Performers[0] : "UNKNOWN"; 
+    }
+
+    ///TIT2 - Title/songname/content.
+    private string ReadTitle(TagLib.File file)
+    {
+        return file.Tag.Title ?? "UNKNOWN";
+    }
+
+    ///TALB - Album/Movie/Show title.
+    private string ReadAlbum(TagLib.File file)
+    {
+        return file.Tag.Album ?? "UNKNOWN";
+    }
+
+    ///TDRC - Recording time.
+    private uint ReadRecordingTime(TagLib.File file)
+    {
+        return file.Tag.Year;
+    }
+
+    ///TCON - Content type - genre.
+    private string ReadGenre(TagLib.File file)
+    {
+        return file.Tag.FirstGenre ?? "UNKNOWN";
+    }
+
+    ///TRCK - Track number/Position in set.
+    private string ReadTrackNumber(TagLib.File file)
+    {   
+        uint track = TrackNumber(file);
+        uint total = TotalTracks(file);
+        return total > 0 ? $"{track}/{total}" : $"{track}";
+    }
+
+    //Track number
+    private uint TrackNumber(TagLib.File file)
+    {
+        return file.Tag.Track;
+    }
+
+    ///Position in set.
+    private uint TotalTracks(TagLib.File file)
+    {
+        return file.Tag.TrackCount;
     }
 
 }
