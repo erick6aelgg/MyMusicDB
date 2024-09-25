@@ -28,6 +28,7 @@ Para agregar al path
     #Se agrega al PATH
     export PATH=$PATH:~/.dotnet 
 
-    #Se agrega al PATH de manera definitiva
+    #Recarga el archivo de configuración:
     source ~/.bashrc 
 
+Puedes agregar de manera definitiva al path modificando el archivo de configuración.
