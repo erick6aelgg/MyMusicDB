@@ -12,22 +12,22 @@ Puedes descargarlo desde:
 
     https://dotnet.microsoft.com/es-es/download/dotnet/8.0
 
-Como ejemplo, se insitala en Fedora Linux de la siguiente forma
+Como ejemplo, en Fedora Linux, se instala de la siguiente forma:
 
     #En el directorio donde se decargó el archivo tar.gz
     
     #Crear directorio para guardar los arhivos de extracción.
+    #En este ejemplo se crea un directorio oculto en el directorio raíz.
     mkdir -p ~/.dotnet 
 
-    #Extracción de archivos en la carpeta creada.
-    tar -xzf dotnet-sdk-version.tar.gz -C ~/.dotnet 
+    #Extracción de archivos en el directorio creado ("file" es el nombre del archivo.tar.gz descargado).
+    tar -xzf tar zxf file.tar.gz -C ~/.dotnet 
 
 Para agregar al path
 
     #Se agrega al PATH
     export PATH=$PATH:~/.dotnet 
 
-    Se agrega al PATH de manera definitiva
+    #Se agrega al PATH de manera definitiva
     source ~/.bashrc 
-
 
