@@ -29,10 +29,15 @@ public class Miner
                         ReadLabels(file);
                     }
                 }
+                Console.WriteLine("Se minaron los archivos correctamente");
             }
             catch(Exception ex)
             {
                 Console.WriteLine($"Se pordujo un error en la lectura de archivos: {ex.Message}");
+            }
+            finally
+            {
+                Console.WriteLine("El minero terminó de minar.");
             }
         }
         else
