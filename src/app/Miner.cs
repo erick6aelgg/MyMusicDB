@@ -3,7 +3,7 @@ using System.IO; //Entrada y salida de archivos
 using System.Text; //Para StringBuilder
 using System.Collections.Generic; //Lista
 
-namespace MusicalDataBase.app;
+namespace MusicDatabase.app;
 
 public class Miner
 {

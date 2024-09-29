@@ -1,4 +1,4 @@
-***Proyecto 2: Base de datos musical.***
+***Proyecto 2: Base de datos de música.***
 
 Autor: García Gutiérrez Erick Gael.
 

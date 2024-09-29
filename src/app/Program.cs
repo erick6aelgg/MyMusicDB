@@ -1,11 +1,13 @@
 ﻿using System;
 
-namespace MusicalDataBase.app;
+namespace MusicDatabase.app;
 
 class Program
 {
     static void Main(string[] args)
     {
+        DatabaseManager dbm = new DatabaseManager();
+
         Miner m = new Miner();
         Console.WriteLine("Minero instanciado");
         if(args.Length > 0)
