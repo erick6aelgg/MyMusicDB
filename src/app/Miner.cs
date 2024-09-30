@@ -53,7 +53,6 @@ public class Miner
     private void ReadLabels(string file){
         try
         {
-            string directoryPath = Path.GetDirectoryName(file);
             TagLib.File mp3File = TagLib.File.Create(file);
             
             string performer = ReadPerformer(mp3File);
@@ -61,9 +60,9 @@ public class Miner
             string album = ReadAlbum(mp3File);
             int year = (int)ReadRecordingTime(mp3File);
             string genre = ReadGenre(mp3File);
+            int track = (int)TrackNumber(mp3File);
 
-            _dbm.AddPerformer(performer);
-            _dbm.AddAlbum(directoryPath, album ,year);
+            _dbm.AddSong(performer, album, file, title, track, year, genre);
 
             StringBuilder mp3Info = new StringBuilder();
             mp3Info.AppendLine($"Intérprete: {performer}");

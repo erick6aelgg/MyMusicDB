@@ -105,7 +105,7 @@ public class DatabaseManager{
                 track         INTEGER,
                 year          INTEGER,
                 genre         TEXT,
-                FOREIGN KEY   (id_performer) REFERENCES performers(id_performer)
+                FOREIGN KEY   (id_performer) REFERENCES performers(id_performer),
                 FOREIGN KEY   (id_album) REFERENCES albums(id_album)
             );";
     } 
@@ -114,38 +114,36 @@ public class DatabaseManager{
 
     public void AddPerformer(string name, int idType = 1){
         DatabaseCheck();
-
-        if(!PerformerCheck(name))
-        {
-            using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
-            {
-                connection.Open();
-                string iQuery = "INSERT INTO performers (id_type, name) VALUES (@id_type, @name);";
-
-                using (SQLiteCommand command = new SQLiteCommand(iQuery, connection))
-                {
-                    command.Parameters.AddWithValue("@id_type", idType);
-                    command.Parameters.AddWithValue("@name", name);
-                    command.ExecuteNonQuery();
-                }
-            }
-        }
-    }
-
-    private bool PerformerCheck(string name)
-    {   
-        if(!File.Exists(_dbPath))
-            return false;
         
         using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
         {
             connection.Open();
-            string sQuery = "SELECT 1 FROM performers WHERE name = @name LIMIT 1;";
+            string iQuery = "INSERT INTO performers (id_type, name) VALUES (@id_type, @name);";
+
+            using (SQLiteCommand command = new SQLiteCommand(iQuery, connection))
+            {
+                command.Parameters.AddWithValue("@id_type", idType);
+                command.Parameters.AddWithValue("@name", name);
+                command.ExecuteNonQuery();
+            }
+        }
+    } 
+
+    private int GetPerformerID(string name)
+    {
+        if(!File.Exists(_dbPath))
+            return -1;
+        
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string sQuery = "SELECT id_performer FROM performers WHERE name = @name LIMIT 1;";
 
             using (SQLiteCommand command = new SQLiteCommand(sQuery, connection))
             {
                 command.Parameters.AddWithValue("@name", name);
-                return command.ExecuteScalar() != null;
+                var result = command.ExecuteScalar();
+                return result != null ? Convert.ToInt32(result) : -1;
             }
         }
     }
@@ -153,61 +151,104 @@ public class DatabaseManager{
 /// ------------------------------ Album  ------------------------------ ///
     public void AddAlbum(string path, string name, int year){
         DatabaseCheck();
+        
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string iQuery = "INSERT INTO albums (path, name, year) VALUES (@path, @name, @year);";
 
-        if(!PathCheck(path) && !AlbumCheck(name))
+            using (SQLiteCommand command = new SQLiteCommand(iQuery, connection))
+            {
+                command.Parameters.AddWithValue("@path", path);
+                command.Parameters.AddWithValue("@name", name);
+                command.Parameters.AddWithValue("@year", year);
+                command.ExecuteNonQuery();
+            }
+        }
+        
+    }
+
+    private int GetAlbumID(string path)
+    {
+        if(!File.Exists(_dbPath))
+            return -1;
+        
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string sQuery = "SELECT id_album FROM albums WHERE path = @path LIMIT 1;";
+
+            using (SQLiteCommand command = new SQLiteCommand(sQuery, connection))
+            {
+                command.Parameters.AddWithValue("@path", path);
+                var result = command.ExecuteScalar();
+                return result != null ? Convert.ToInt32(result) : -1;
+            }
+        }
+    }
+
+/// ------------------------------ Song  ------------------------------ ///
+    
+    public void AddSong(string performer, string album, string path, string title, int track, int year, string genre)
+    {
+        DatabaseCheck();
+
+        string albumPath = Path.GetDirectoryName(path);
+
+        bool performerFound = GetPerformerID(performer) != -1; 
+        bool albumFound = GetAlbumID(albumPath) != -1;
+        bool songFound = GetSongID(path) != -1;
+        
+        if(!performerFound)
+            AddPerformer(performer);
+
+        if(!albumFound)
+            AddAlbum(Path.GetDirectoryName(path), album ,year);
+
+        int id_performer = GetPerformerID(performer);
+        int id_album = GetAlbumID(albumPath);
+
+        if(!songFound)
         {
             using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
             {
                 connection.Open();
-                string iQuery = "INSERT INTO albums (path, name, year) VALUES (@path, @name, @year);";
+                string iQuery = "INSERT INTO rolas (id_performer, id_album, path, title, track, year, genre) VALUES (@id_performer, @id_album, @path, @title, @track, @year, @genre);";
 
                 using (SQLiteCommand command = new SQLiteCommand(iQuery, connection))
                 {
+                    command.Parameters.AddWithValue("@id_performer", id_performer);
+                    command.Parameters.AddWithValue("@id_album", id_album);
                     command.Parameters.AddWithValue("@path", path);
-                    command.Parameters.AddWithValue("@name", name);
+                    command.Parameters.AddWithValue("@title", title);
+                    command.Parameters.AddWithValue("@track", track);
                     command.Parameters.AddWithValue("@year", year);
+                    command.Parameters.AddWithValue("@genre", genre);
                     command.ExecuteNonQuery();
                 }
             }
         }
     }
 
-    private bool PathCheck(string path)
-    {   
+    private int GetSongID(string path)
+    {
         if(!File.Exists(_dbPath))
-            return false;
+            return -1;
         
         using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
         {
             connection.Open();
-            string sQuery = "SELECT 1 FROM albums WHERE path = @path LIMIT 1;";
+            string sQuery = "SELECT id_rola FROM rolas WHERE path = @path LIMIT 1;";
 
             using (SQLiteCommand command = new SQLiteCommand(sQuery, connection))
             {
                 command.Parameters.AddWithValue("@path", path);
-                return command.ExecuteScalar() != null;
+                var result = command.ExecuteScalar();
+                return result != null ? Convert.ToInt32(result) : -1;
             }
         }
-    }
-
-    private bool AlbumCheck(string name)
-    {   
-        if(!File.Exists(_dbPath))
-            return false;
         
-        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
-        {
-            connection.Open();
-            string sQuery = "SELECT 1 FROM albums WHERE path = @name LIMIT 1;";
-
-            using (SQLiteCommand command = new SQLiteCommand(sQuery, connection))
-            {
-                command.Parameters.AddWithValue("@name", name);
-                return command.ExecuteScalar() != null;
-            }
-        }
     }
-
 
 
 }
