@@ -18,19 +18,22 @@ public class DatabaseManager{
 
     private void InitialDatabaseCheck()
     {
-        if(!DatabaseCheck())
+        if(!File.Exists(_dbPath))
         {
             MakeDatabase();
             Console.WriteLine("Se creó la base de datos en \"{_dbPath}\"");
-
         }
         else
             Console.WriteLine($"La base de datos se encontró: \"{_dbPath}\"");
     }
 
-    private bool DatabaseCheck()
+    private void DatabaseCheck()
     {
-        return File.Exists(_dbPath);
+        if(!File.Exists(_dbPath))
+        {
+            MakeDatabase();
+            Console.WriteLine("Se creó la base de datos en \"{_dbPath}\"");
+        }
     }
 
     public void MakeDatabase(){
@@ -75,7 +78,7 @@ public class DatabaseManager{
                 id_group      INTEGER PRIMARY KEY,
                 name          TEXT,
                 start_date    TEXT,
-                end_date      TEXT
+            w    end_date      TEXT
             );
             
             CREATE TABLE in_group (
@@ -106,4 +109,44 @@ public class DatabaseManager{
                 FOREIGN KEY   (id_album) REFERENCES albums(id_album)
             );";
     } 
+
+/// ------------------------------ Performer ------------------------------ ///
+    public void addPerformer(string name, int idType = 1){
+        DatabaseCheck();
+
+        if(!PerformerCheck(name))
+        {
+            using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+            {
+                connection.Open();
+                string iQuery = "INSERT INTO performers (id_type, name) VALUES (@id_type, @name);";
+
+                using (SQLiteCommand command = new SQLiteCommand(iQuery, connection))
+                {
+                    command.Parameters.AddWithValue("@id_type", idType);
+                    command.Parameters.AddWithValue("@name", name);
+                    command.ExecuteNonQuery();
+                }
+            }
+        }
+    }
+
+    private bool PerformerCheck(string name)
+    {   
+        if(!File.Exists(_dbPath))
+            return false;
+        
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string sQuery = "SELECT 1 FROM performers WHERE name = @name LIMIT 1;";
+
+            using (SQLiteCommand command = new SQLiteCommand(sQuery, connection))
+            {
+                command.Parameters.AddWithValue("@name", name);
+                return command.ExecuteScalar() != null;
+            }
+        }
+    }
+
 }

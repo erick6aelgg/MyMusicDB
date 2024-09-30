@@ -7,7 +7,11 @@ namespace MusicDatabase.app;
 
 public class Miner
 {
-    public Miner(){}
+    private DatabaseManager _dbm;
+    public Miner(DatabaseManager dbm)
+    {
+        _dbm = dbm;
+    }
 
     public void Mine(string directoryPath)
     {
@@ -46,24 +50,23 @@ public class Miner
         }
     }
 
-    private void ReadLabels(string mp3File){
+    private void ReadLabels(string file){
         try
         {
-            TagLib.File file = TagLib.File.Create(mp3File);
-            StringBuilder mp3Info = new StringBuilder();
+            TagLib.File mp3File = TagLib.File.Create(file);
+            
+            string performer = ReadPerformer(mp3File);
+            string title = ReadTitle(mp3File);
+            string album = ReadAlbum(mp3File);
+            uint year = ReadRecordingTime(mp3File);
+            string genre = ReadGenre(mp3File);
 
-            mp3Info.AppendLine($"Intérprete: {ReadPerformer(file)}");
-            mp3Info.AppendLine($"Título: {ReadTitle(file)}");
-            mp3Info.AppendLine($"Álbum: {ReadAlbum(file)}");
-            mp3Info.AppendLine($"Año de grabación: {ReadRecordingTime(file)}");
-            mp3Info.AppendLine($"Género: {ReadGenre(file)}");
-            mp3Info.AppendLine($"Número de pista: {ReadTrackNumber(file)}");
-
-            Console.WriteLine(mp3Info.ToString());
+            _dbm.addPerformer(performer);
+            
         }
         catch(UnauthorizedAccessException ex)
         {
-            Console.WriteLine($"No se pudo acceder al archivo \"{mp3File}\", {ex.Message} ");
+            Console.WriteLine($"No se pudo acceder al archivo \"{file}\", {ex.Message} ");
         }
         catch(Exception ex)
         {
@@ -72,53 +75,52 @@ public class Miner
     }
 
     ///TPE1 - Lead performer(s)/Soloist(s).
-    private string ReadPerformer(TagLib.File file)
+    private string ReadPerformer(TagLib.File mp3File)
     {
-        return file.Tag.Performers.Length > 0 ? file.Tag.Performers[0] : "UNKNOWN"; 
+        return mp3File.Tag.Performers.Length > 0 ? mp3File.Tag.Performers[0] : "Unknown"; 
     }
 
     ///TIT2 - Title/songname/content.
-    private string ReadTitle(TagLib.File file)
+    private string ReadTitle(TagLib.File mp3File)
     {
-        return file.Tag.Title ?? "UNKNOWN";
+        return mp3File.Tag.Title ?? "Unknown";
     }
 
     ///TALB - Album/Movie/Show title.
-    private string ReadAlbum(TagLib.File file)
+    private string ReadAlbum(TagLib.File mp3File)
     {
-        return file.Tag.Album ?? "UNKNOWN";
+        return mp3File.Tag.Album ?? "Unknown";
     }
 
     ///TDRC - Recording time.
-    private uint ReadRecordingTime(TagLib.File file)
+    private uint ReadRecordingTime(TagLib.File mp3File)
     {
-        return file.Tag.Year;
+        return mp3File.Tag.Year != 0 ? mp3File.Tag.Year : (uint)DateTime.Now.Year;
     }
 
     ///TCON - Content type - genre.
-    private string ReadGenre(TagLib.File file)
+    private string ReadGenre(TagLib.File mp3File)
     {
-        return file.Tag.FirstGenre ?? "UNKNOWN";
+        return mp3File.Tag.FirstGenre ?? "Unknown";
     }
 
     ///TRCK - Track number/Position in set.
-    private string ReadTrackNumber(TagLib.File file)
+    private string ReadTrackNumber(TagLib.File mp3File)
     {   
-        uint track = TrackNumber(file);
-        uint total = TotalTracks(file);
+        uint track = TrackNumber(mp3File);
+        uint total = TotalTracks(mp3File);
         return total > 0 ? $"{track}/{total}" : $"{track}";
     }
 
     //Track number
-    private uint TrackNumber(TagLib.File file)
+    private uint TrackNumber(TagLib.File mp3File)
     {
-        return file.Tag.Track;
+        return mp3File.Tag.Track;
     }
 
     ///Position in set.
-    private uint TotalTracks(TagLib.File file)
+    private uint TotalTracks(TagLib.File mp3File)
     {
-        return file.Tag.TrackCount;
+        return mp3File.Tag.TrackCount;
     }
-
 }
