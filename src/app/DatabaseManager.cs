@@ -111,7 +111,8 @@ public class DatabaseManager{
     } 
 
 /// ------------------------------ Performer ------------------------------ ///
-    public void addPerformer(string name, int idType = 1){
+
+    public void AddPerformer(string name, int idType = 1){
         DatabaseCheck();
 
         if(!PerformerCheck(name))
@@ -148,5 +149,65 @@ public class DatabaseManager{
             }
         }
     }
+
+/// ------------------------------ Album  ------------------------------ ///
+    public void AddAlbum(string path, string name, int year){
+        DatabaseCheck();
+
+        if(!PathCheck(path) && !AlbumCheck(name))
+        {
+            using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+            {
+                connection.Open();
+                string iQuery = "INSERT INTO albums (path, name, year) VALUES (@path, @name, @year);";
+
+                using (SQLiteCommand command = new SQLiteCommand(iQuery, connection))
+                {
+                    command.Parameters.AddWithValue("@path", path);
+                    command.Parameters.AddWithValue("@name", name);
+                    command.Parameters.AddWithValue("@year", year);
+                    command.ExecuteNonQuery();
+                }
+            }
+        }
+    }
+
+    private bool PathCheck(string path)
+    {   
+        if(!File.Exists(_dbPath))
+            return false;
+        
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string sQuery = "SELECT 1 FROM albums WHERE path = @path LIMIT 1;";
+
+            using (SQLiteCommand command = new SQLiteCommand(sQuery, connection))
+            {
+                command.Parameters.AddWithValue("@path", path);
+                return command.ExecuteScalar() != null;
+            }
+        }
+    }
+
+    private bool AlbumCheck(string name)
+    {   
+        if(!File.Exists(_dbPath))
+            return false;
+        
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string sQuery = "SELECT 1 FROM albums WHERE path = @name LIMIT 1;";
+
+            using (SQLiteCommand command = new SQLiteCommand(sQuery, connection))
+            {
+                command.Parameters.AddWithValue("@name", name);
+                return command.ExecuteScalar() != null;
+            }
+        }
+    }
+
+
 
 }

@@ -53,16 +53,27 @@ public class Miner
     private void ReadLabels(string file){
         try
         {
+            string directoryPath = Path.GetDirectoryName(file);
             TagLib.File mp3File = TagLib.File.Create(file);
             
             string performer = ReadPerformer(mp3File);
             string title = ReadTitle(mp3File);
             string album = ReadAlbum(mp3File);
-            uint year = ReadRecordingTime(mp3File);
+            int year = (int)ReadRecordingTime(mp3File);
             string genre = ReadGenre(mp3File);
 
-            _dbm.addPerformer(performer);
-            
+            _dbm.AddPerformer(performer);
+            _dbm.AddAlbum(directoryPath, album ,year);
+
+            StringBuilder mp3Info = new StringBuilder();
+            mp3Info.AppendLine($"Intérprete: {performer}");
+            mp3Info.AppendLine($"Título: {title}");
+            mp3Info.AppendLine($"Álbum: {album}");
+            mp3Info.AppendLine($"Año de grabación: {year}");
+            mp3Info.AppendLine($"Género: {genre}");
+            mp3Info.AppendLine($"Número de pista: {ReadTrackNumber(mp3File)}");
+            Console.WriteLine(mp3Info.ToString());
+
         }
         catch(UnauthorizedAccessException ex)
         {
