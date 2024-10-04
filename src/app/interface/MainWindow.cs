@@ -1,6 +1,7 @@
 using System;
 using Gtk;
 using System.IO;
+using MusicDatabase.miner;
 
 namespace MusicDatabase.ui;
 
@@ -64,6 +65,15 @@ public class MainWindow
                 DirectorySelectDialog();    
         };
         leftBox.PackStart(directoryButton, false , true, 4);
+
+        Button minerButton = new Button("Minar directorio");
+        minerButton.SetSizeRequest (100, 30); 
+
+        minerButton.Clicked += (sender, e) =>
+        {
+                LaunchMiner();    
+        };
+        leftBox.PackStart(minerButton, false , true, 4);
 
         Label text = new Label("Aquí va un texto");
         leftBox.PackStart(text, true, false, 2);
@@ -141,6 +151,11 @@ public class MainWindow
 
         
         mainBox.PackStart(rightBox, true, false, 0);
+    }
+
+    private void LaunchMiner()
+    {
+        PrepareMiner.PrepareAndMine();
     }
 
     private void DirectorySelectDialog()

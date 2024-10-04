@@ -3,9 +3,9 @@ using System.IO;
 
 namespace MusicDatabase.miner;
 
-class Program
+public class PrepareMiner
 {
-    static void Main(string[] args)
+    public static void PrepareAndMine()
     {
         string configDirectory = $"{Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)}/.config";
         
