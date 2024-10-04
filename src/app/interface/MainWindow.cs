@@ -7,6 +7,7 @@ namespace MusicDatabase.ui;
 public class MainWindow
 {
     private Window mainWindow;
+    private Box mainBox;
 
     public MainWindow(){}
 
@@ -15,12 +16,10 @@ public class MainWindow
         mainWindow = new Window("Mus1c_Dat4base");
         mainWindow.SetDefaultSize(500, 350);
 
-        Button directoryButton = new Button("Seleccionar directorio");
-        directoryButton.Clicked += (sender, e) =>
-        {
-                DirectorySelectDialog();    
-        };
-        mainWindow.Add(directoryButton);
+        mainBox = new Box(Orientation.Horizontal, 0);
+        sections();
+
+        mainWindow.Add(mainBox);
 
         mainWindow.ShowAll();
         mainWindow.DeleteEvent += delegate { Application.Quit(); };
@@ -44,6 +43,104 @@ public class MainWindow
         };
 
         notificationDialog.ShowAll();
+    }
+
+    private void sections()
+    {
+        leftSection();
+        middleSection();
+        rightSection();
+    }
+
+    private void leftSection()
+    {
+        Box leftBox = new Box(Orientation.Vertical, 5);
+
+        Button directoryButton = new Button("Seleccionar directorio");
+        directoryButton.SetSizeRequest (100, 30); 
+
+        directoryButton.Clicked += (sender, e) =>
+        {
+                DirectorySelectDialog();    
+        };
+        leftBox.PackStart(directoryButton, false , true, 4);
+
+        Label text = new Label("Aquí va un texto");
+        leftBox.PackStart(text, true, false, 2);
+        text.Selectable = true;
+    
+
+        mainBox.PackStart(leftBox, true, false, 2);
+    }
+
+    private void middleSection()
+    {
+        Box middleBox = new Box(Orientation.Vertical, 5);
+        Box mu_Box = new Box(Orientation.Vertical, 3);
+        Box mb_Box = new Box(Orientation.Vertical, 5);
+
+        middleUpSection(mu_Box);
+        middleButtomSection(mb_Box);
+
+        middleBox.PackStart(mu_Box, false, false, 2);
+        middleBox.PackStart(mb_Box, true, true, 2);
+        mainBox.PackStart(middleBox, true, false, 2);
+
+    }
+
+    private void middleUpSection(Box mu_Box)
+    {
+        Entry searchBox = new Entry();
+        searchBox.PlaceholderText = "Ingrese el titulo de una canción..."; 
+        searchBox.SetSizeRequest (-1, 30); 
+
+        mu_Box.PackStart(searchBox, true, true, 2);     
+    }
+
+    private void middleButtomSection(Box mb_Box)
+    {
+        Label musicList = new Label("Aquí van las canciones en la base de datos");
+        musicList.Selectable = true;
+        mb_Box.PackStart(musicList, true, true, 5);
+    }
+
+    private void rightSection()
+    {
+        Box rightBox = new Box(Orientation.Vertical, 5);
+
+        string coverPath = Directory.GetCurrentDirectory() + "/coverArt.png";
+
+        Gdk.Pixbuf imagen = null;
+        Image coverArt;
+
+        if(File.Exists(coverPath))
+        {
+            imagen = new Gdk.Pixbuf(coverPath);
+            Gdk.Pixbuf imagenRenderizadaOriginal = imagen.ScaleSimple(150, 150, Gdk.InterpType.Bilinear);
+            coverArt = new Image(imagenRenderizadaOriginal);
+        }else{
+            coverArt = new Image();
+            coverArt.SetSizeRequest(150,150);
+        }
+
+        rightBox.PackStart(coverArt, true, true, 10);
+
+        mainWindow.SizeAllocated += (object o, SizeAllocatedArgs args) =>
+        {
+            if(File.Exists(coverPath) && imagen != null)
+            {
+                int size = args.Allocation.Width/3;
+                Gdk.Pixbuf imagenRenderizada = imagen.ScaleSimple(size, size, Gdk.InterpType.Bilinear);
+                coverArt.Pixbuf = imagenRenderizada;
+            }
+            
+        };
+
+        Label musicList = new Label(Directory.GetCurrentDirectory() + "/coverArt.png");
+        rightBox.PackStart(musicList, true, true, 2);
+
+        
+        mainBox.PackStart(rightBox, true, false, 0);
     }
 
     private void DirectorySelectDialog()
@@ -86,7 +183,11 @@ public class MainWindow
                     if(newPath.Equals(currentPath))
                         notification(null, "El directorio es el mismo.");
                     else
+                    {
                         directoryManager.setDirectoryPath(newPath);
+                        notification(null, "Se cambió el directorio con éxito");
+
+                    }
 
                     directoryDialog.Hide();
                     directoryDialog.Dispose();
