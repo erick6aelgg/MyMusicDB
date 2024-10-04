@@ -2,29 +2,32 @@ using System;
 using System.IO; //Entrada y salida de archivos
 using System.Data.SQLite; //Para manejar la base de datos.
 
-namespace MusicDatabase.app;
-
+namespace MusicDatabase.miner;
 
 public class DatabaseManager{
     private string _dbPath;
     private string _connectionStr;
 
-    public DatabaseManager()
+    public DatabaseManager(string appDirectory)
     {
-        _dbPath = $"{Directory.GetCurrentDirectory()}/MusicCollection.db";
+        //Aquí va el directorio
+        _dbPath = Path.Combine(appDirectory, "MusicDatabase.db");
         _connectionStr = $"Data Source={_dbPath}; Version=3;";
         InitialDatabaseCheck();
     }
 
     private void InitialDatabaseCheck()
     {
-        if(!File.Exists(_dbPath))
+        if(File.Exists(_dbPath))
         {
-            MakeDatabase();
-            Console.WriteLine("Se creó la base de datos en \"{_dbPath}\"");
+            try
+            {
+                File.Delete(_dbPath);
+            }catch(IOException ioe){
+                Console.WriteLine($"Ocurrió un error al borrar la base de datos{ioe.Message}");
+            }
         }
-        else
-            Console.WriteLine($"La base de datos se encontró: \"{_dbPath}\"");
+        MakeDatabase();
     }
 
     private void DatabaseCheck()

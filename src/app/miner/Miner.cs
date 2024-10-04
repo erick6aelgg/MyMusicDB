@@ -1,13 +1,13 @@
 using System; 
 using System.IO; //Entrada y salida de archivos
 using System.Text; //Para StringBuilder
-using System.Collections.Generic; //Lista
 
-namespace MusicDatabase.app;
+namespace MusicDatabase.miner;
 
 public class Miner
 {
     private DatabaseManager _dbm;
+
     public Miner(DatabaseManager dbm)
     {
         _dbm = dbm;
