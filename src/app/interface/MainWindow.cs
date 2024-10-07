@@ -2,7 +2,6 @@ using System;
 using Gtk;
 using System.IO;
 using System.Text;
-using MusicDatabase.miner;
 
 namespace MusicDatabase.ui;
 
@@ -10,6 +9,7 @@ public class MainWindow : Window
 {
     private Box mainBox;
     private CssProvider cssProvider;
+    private SongListView songListView;
 
     public event EventHandler<EventArgs> ChangeDirectoryClicked;
     public event EventHandler<EventArgs> MineDirectoryClicked;
@@ -126,10 +126,9 @@ public class MainWindow : Window
     {
         Box bottomBox = new Box(Orientation.Vertical, 0);
 
-        Label text = new Label("Aquí va un list view para las canciones");
-        middleBox.PackStart(text, true, false, 0);
+        songListView = new SongListView();
 
-        middleBox.PackStart(bottomBox, true, true, 0);
+        middleBox.PackStart(songListView, true, true, 0);
     }
 
     private void RightSection()
