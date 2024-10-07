@@ -16,6 +16,7 @@ public class Controller
         _directoryManager = new DirectoryManager();
 
         _mainWindow.ChangeDirectoryClicked += OnChangeDirectory;
+        _mainWindow.MineDirectoryClicked += OnMineDirectory;
     }
 
     /// ------------------------- Directory Select ------------------------- ///
@@ -62,13 +63,12 @@ public class Controller
 
     /// ------------------------- Directory Mining ------------------------- ///
 
-    
-    public void MineDirectory()
+    public void OnMineDirectory(object sender, EventArgs e)
     {
-        PrepareMiner.PrepareAndMine();
+        DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
+        Miner miner = new Miner(dbm);
+
+        miner.Mine(_directoryManager.GetDirectoryPath());
     }
 
-    
-
-    
 }

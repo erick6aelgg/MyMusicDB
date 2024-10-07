@@ -10,24 +10,9 @@ public class DatabaseManager{
 
     public DatabaseManager(string appDirectory)
     {
-        //Aquí va el directorio
         _dbPath = Path.Combine(appDirectory, "MusicDatabase.db");
         _connectionStr = $"Data Source={_dbPath}; Version=3;";
-        InitialDatabaseCheck();
-    }
-
-    private void InitialDatabaseCheck()
-    {
-        if(File.Exists(_dbPath))
-        {
-            try
-            {
-                File.Delete(_dbPath);
-            }catch(IOException ioe){
-                Console.WriteLine($"Ocurrió un error al borrar la base de datos{ioe.Message}");
-            }
-        }
-        MakeDatabase();
+        DatabaseCheck();
     }
 
     private void DatabaseCheck()
@@ -35,7 +20,7 @@ public class DatabaseManager{
         if(!File.Exists(_dbPath))
         {
             MakeDatabase();
-            Console.WriteLine("Se creó la base de datos en \"{_dbPath}\"");
+            Console.WriteLine($"Se creó la base de datos en \"{_dbPath}\"");
         }
     }
 

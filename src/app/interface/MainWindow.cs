@@ -12,6 +12,7 @@ public class MainWindow : Window
     private CssProvider cssProvider;
 
     public event EventHandler<EventArgs> ChangeDirectoryClicked;
+    public event EventHandler<EventArgs> MineDirectoryClicked;
     
     public MainWindow() : base("Mus1c_Dat4base")
     {
@@ -88,10 +89,7 @@ public class MainWindow : Window
         Button minerButton = new Button("Minar directorio");
         minerButton.SetSizeRequest (100, 30); 
 
-        minerButton.Clicked += (sender, e) =>
-        {
-                //LaunchMiner();    
-        };
+        minerButton.Clicked += OnMineDirectoryClicked;
         leftBox.PackStart(minerButton, false , false, 0);
         
 
@@ -141,7 +139,7 @@ public class MainWindow : Window
 
         Button directoryButton = new Button("Seleccionar directorio");
         directoryButton.SetSizeRequest (100, 30); 
-        directoryButton.Clicked += OnDirectorySelectClicked;    
+        directoryButton.Clicked += OnChangeDirectoryClicked;    
         rightBox.PackStart(directoryButton, false , false, 1);
         
         CoverArt(rightBox);
@@ -154,9 +152,16 @@ public class MainWindow : Window
 
     /// ------------------------- Directory Select ------------------------- ///
 
-    private void OnDirectorySelectClicked(object sender, EventArgs e)
+    private void OnChangeDirectoryClicked(object sender, EventArgs e)
     {
         ChangeDirectoryClicked?.Invoke(sender, e);
+    }
+
+    /// ------------------------- Miner Directory ------------------------- ///
+
+    private void OnMineDirectoryClicked(object sender, EventArgs e)
+    {
+        MineDirectoryClicked?.Invoke(sender, e);
     }    
 
     /// ------------------------- CoverArt ------------------------- ///

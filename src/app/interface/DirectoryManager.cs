@@ -51,7 +51,6 @@ public class DirectoryManager
     public void SetDirectoryPath(string newPath)
     {
         CheckPath();
-        
         using (StreamWriter writer = new StreamWriter(_filePath, false))
         {
             writer.WriteLine(newPath);
