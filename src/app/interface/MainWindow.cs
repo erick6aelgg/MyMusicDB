@@ -1,41 +1,64 @@
 using System;
 using Gtk;
 using System.IO;
+using System.Text;
 using MusicDatabase.miner;
 
 namespace MusicDatabase.ui;
 
-public class MainWindow
+public class MainWindow : Window
 {
-    private Window mainWindow;
     private Box mainBox;
+    private CssProvider cssProvider;
 
-    public MainWindow(){}
-
-    public void ShowWindow()
+    public event EventHandler<EventArgs> ChangeDirectoryClicked;
+    
+    public MainWindow() : base("Mus1c_Dat4base")
     {
-        mainWindow = new Window("Mus1c_Dat4base");
-        mainWindow.SetDefaultSize(500, 350);
+        SetDefaultSize(500, 300);
+        SetPosition(WindowPosition.Center);
 
-        mainBox = new Box(Orientation.Horizontal, 0);
-        sections();
+        ChargeColors();
+        MainBoxSetup();
+        Add(mainBox);
 
-        mainWindow.Add(mainBox);
-
-        mainWindow.ShowAll();
-        mainWindow.DeleteEvent += delegate { Application.Quit(); };
+        DeleteEvent += delegate { Application.Quit(); };
+        ShowAll();
     }
 
-    private void notification(Dialog parentDialog, string message, string advice = "Aviso")
+    /// ------------------------- Color setup ------------------------- ///
+
+    private void ChargeColors()
     {
-        Dialog notificationDialog = new Dialog(advice, parentDialog, DialogFlags.Modal);
-        notificationDialog.SetSizeRequest(225, 200);
+        cssProvider = new CssProvider();
+        StringBuilder cssData = new StringBuilder();
+
+        cssData.AppendLine(BackgroundColor());
+
+        cssProvider.LoadFromData(cssData.ToString());
+        StyleContext.AddProviderForScreen(Gdk.Screen.Default, cssProvider, uint.MaxValue);
+    }
+
+    private string BackgroundColor()
+    {
+        return @"
+            window {
+                background-color: darkGrey; 
+            }
+        ";
+    }
+
+    /// ------------------------- Notification ------------------------- ///
+
+    public void Notification(string message, string advice = "Aviso")
+    {
+        Dialog notificationDialog = new Dialog(advice, null, DialogFlags.Modal);
+        notificationDialog.SetSizeRequest(150, 100);
 
         Label dialogLabel = new Label(message);
         notificationDialog.ContentArea.PackStart(dialogLabel, true, false, 1);
         dialogLabel.Show();
         notificationDialog.AddButton("Salir", ResponseType.Close);
-
 
         notificationDialog.Response += (o, args) =>
         {
@@ -46,180 +69,127 @@ public class MainWindow
         notificationDialog.ShowAll();
     }
 
-    private void sections()
+    /// ------------------------- Boxes ------------------------- ///
+
+    private void MainBoxSetup() 
     {
-        leftSection();
-        middleSection();
-        rightSection();
+        mainBox = new Box(Orientation.Horizontal, 2);
+
+        LeftSection();
+        MiddleSection();
+        RightSection();
     }
 
-    private void leftSection()
+    private void LeftSection()
     {
-        Box leftBox = new Box(Orientation.Vertical, 5);
-
-        Button directoryButton = new Button("Seleccionar directorio");
-        directoryButton.SetSizeRequest (100, 30); 
-
-        directoryButton.Clicked += (sender, e) =>
-        {
-                DirectorySelectDialog();    
-        };
-        leftBox.PackStart(directoryButton, false , true, 4);
+        Box leftBox = new Box(Orientation.Vertical, 1);
+        leftBox.SetSizeRequest(250, -1);
 
         Button minerButton = new Button("Minar directorio");
         minerButton.SetSizeRequest (100, 30); 
 
         minerButton.Clicked += (sender, e) =>
         {
-                LaunchMiner();    
+                //LaunchMiner();    
         };
-        leftBox.PackStart(minerButton, false , true, 4);
+        leftBox.PackStart(minerButton, false , false, 0);
+        
 
-        Label text = new Label("Aquí va un texto");
+        Label text = new Label("Aquí va info del artista");
         leftBox.PackStart(text, true, false, 2);
         text.Selectable = true;
     
 
-        mainBox.PackStart(leftBox, true, false, 2);
+        mainBox.PackStart(leftBox, true, true, 3);
     }
 
-    private void middleSection()
+    private void MiddleSection()
     {
-        Box middleBox = new Box(Orientation.Vertical, 5);
-        Box mu_Box = new Box(Orientation.Vertical, 3);
-        Box mb_Box = new Box(Orientation.Vertical, 5);
+        Box middleBox = new Box(Orientation.Vertical, 2);
+        middleBox.SetSizeRequest(400, -1);
 
-        middleUpSection(mu_Box);
-        middleButtomSection(mb_Box);
-
-        middleBox.PackStart(mu_Box, false, false, 2);
-        middleBox.PackStart(mb_Box, true, true, 2);
-        mainBox.PackStart(middleBox, true, false, 2);
-
+        MiddleUpSection(middleBox);
+        MiddleBottomSection(middleBox);
+        mainBox.PackStart(middleBox, true, true, 3);
     }
 
-    private void middleUpSection(Box mu_Box)
+    private void MiddleUpSection(Box middleBox)
     {
+        Box upBox = new Box(Orientation.Vertical, 0);
+
         Entry searchBox = new Entry();
         searchBox.PlaceholderText = "Ingrese el titulo de una canción..."; 
-        searchBox.SetSizeRequest (-1, 30); 
 
-        mu_Box.PackStart(searchBox, true, true, 2);     
+        upBox.PackStart(searchBox, true, true, 0);
+        middleBox.PackStart(upBox, false, false,0);
     }
 
-    private void middleButtomSection(Box mb_Box)
+    private void MiddleBottomSection(Box middleBox)
     {
-        Label musicList = new Label("Aquí van las canciones en la base de datos");
-        musicList.Selectable = true;
-        mb_Box.PackStart(musicList, true, true, 5);
+        Box bottomBox = new Box(Orientation.Vertical, 0);
+
+        Label text = new Label("Aquí va un list view para las canciones");
+        middleBox.PackStart(text, true, false, 0);
+
+        middleBox.PackStart(bottomBox, true, true, 0);
     }
 
-    private void rightSection()
+    private void RightSection()
     {
-        Box rightBox = new Box(Orientation.Vertical, 5);
+        Box rightBox = new Box(Orientation.Vertical, 0);
+        rightBox.SetSizeRequest(250, -1);
 
-        string coverPath = Directory.GetCurrentDirectory() + "/coverArt.png";
+        Button directoryButton = new Button("Seleccionar directorio");
+        directoryButton.SetSizeRequest (100, 30); 
+        directoryButton.Clicked += OnDirectorySelectClicked;    
+        rightBox.PackStart(directoryButton, false , false, 1);
+        
+        CoverArt(rightBox);
+        
+        Label text = new Label("Aquí van botones para\nreproducir la música");
+        rightBox.PackStart(text, true, false, 5);
 
-        Gdk.Pixbuf imagen = null;
-        Image coverArt;
+        mainBox.PackStart(rightBox, true, true, 3);
+    }
 
-        if(File.Exists(coverPath))
+    /// ------------------------- Directory Select ------------------------- ///
+
+    private void OnDirectorySelectClicked(object sender, EventArgs e)
+    {
+        ChangeDirectoryClicked?.Invoke(sender, e);
+    }    
+
+    /// ------------------------- CoverArt ------------------------- ///
+
+    //Falta refactorizar
+    private void CoverArt(Box box)
+    {   
+        Image img = null;
+        Gdk.Pixbuf coverArt = null;
+        string coverArtPath = Directory.GetCurrentDirectory() + "/resources/icon.png";
+
+        if(File.Exists(coverArtPath))
         {
-            imagen = new Gdk.Pixbuf(coverPath);
-            Gdk.Pixbuf imagenRenderizadaOriginal = imagen.ScaleSimple(150, 150, Gdk.InterpType.Bilinear);
-            coverArt = new Image(imagenRenderizadaOriginal);
-        }else{
-            coverArt = new Image();
-            coverArt.SetSizeRequest(150,150);
+            coverArt = new Gdk.Pixbuf(coverArtPath);
+            img = new Image(coverArtPath); 
+        }
+        else
+        {
+            img = new Image("");
+            img.SetSizeRequest(100,100);
         }
 
-        rightBox.PackStart(coverArt, true, true, 10);
-
-        mainWindow.SizeAllocated += (object o, SizeAllocatedArgs args) =>
+        SizeAllocated += (object o, SizeAllocatedArgs args) =>
         {
-            if(File.Exists(coverPath) && imagen != null)
+            int size = args.Allocation.Width/5;
+            if(File.Exists(coverArtPath) && img != null)
             {
-                int size = args.Allocation.Width/3;
-                Gdk.Pixbuf imagenRenderizada = imagen.ScaleSimple(size, size, Gdk.InterpType.Bilinear);
-                coverArt.Pixbuf = imagenRenderizada;
-            }
-            
-        };
-
-        Label musicList = new Label(Directory.GetCurrentDirectory() + "/coverArt.png");
-        rightBox.PackStart(musicList, true, true, 2);
-
-        
-        mainBox.PackStart(rightBox, true, false, 0);
-    }
-
-    private void LaunchMiner()
-    {
-        PrepareMiner.PrepareAndMine();
-    }
-
-    private void DirectorySelectDialog()
-    {
-        DirectoryManager directoryManager = new DirectoryManager();
-        Dialog directoryDialog = new Dialog("Directorio de música", mainWindow, DialogFlags.Modal);
-        directoryDialog.SetSizeRequest(225, 200);
-        directoryDialog.SetSizeRequest(225, 200);
-
-        Label dialogLabel = new Label("Selecciona un directorio");
-        directoryDialog.ContentArea.PackStart(dialogLabel, true, true, 0);
-        dialogLabel.Show();
-
-        string currentPath = directoryManager.getDirectoryPath();
-
-        Label dialogCurrent = new Label("El directorio actual es:");
-        directoryDialog.ContentArea.PackStart(dialogCurrent, true, true, 0);
-        dialogCurrent.Show();
-        Label dialogPath = new Label(currentPath);
-        directoryDialog.ContentArea.PackStart(dialogPath, true, true, 2);
-        dialogPath.Selectable = true;
-        dialogPath.Show();
-
-        Entry textEntry = new Entry();
-        textEntry.PlaceholderText = "Ingrese un directorio..."; 
-        directoryDialog.ContentArea.PackStart(textEntry, true, true, 2);
-        textEntry.Show();
-
-        directoryDialog.AddButton("Guardar", ResponseType.Ok);
-        directoryDialog.AddButton("Cancelar", ResponseType.Close);
-
-        
-
-        directoryDialog.Response += (o, args) =>
-        {   if(args.ResponseId == ResponseType.Ok)
-            {
-                try
-                {
-                    string newPath = textEntry.Text;
-                    if(newPath.Equals(currentPath))
-                        notification(null, "El directorio es el mismo.");
-                    else
-                    {
-                        directoryManager.setDirectoryPath(newPath);
-                        notification(null, "Se cambió el directorio con éxito");
-
-                    }
-
-                    directoryDialog.Hide();
-                    directoryDialog.Dispose();
-                }
-                catch(DirectoryNotFoundException dnfe)
-                {
-                    notification(directoryDialog, dnfe.Message);
-                }
-            }
-            else
-            {
-                directoryDialog.Hide();
-                directoryDialog.Dispose();
+                Gdk.Pixbuf coverArtR = coverArt.ScaleSimple(size, size, Gdk.InterpType.Bilinear);
+                img.Pixbuf = coverArtR;
             }
         };
 
-        directoryDialog.ShowAll();
-    }
 
+        box.PackStart(img, false, false, 30);
+    }
 }

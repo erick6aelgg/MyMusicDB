@@ -9,8 +9,7 @@ public class Program
     {
         Application.Init();
 
-        MainWindow window = new MainWindow();
-        window.ShowWindow();
+        new Controller();
 
         Application.Run();
     }

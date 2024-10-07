@@ -3,19 +3,19 @@ using System.IO;
 
 public class DirectoryManager
 {
-    private string _configAppPath;
+    private string _appSettingsPath;
     private string _filePath;
 
     public DirectoryManager()
     {
-        _configAppPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config/musicDatabaseApp_myp2");
-        _filePath = Path.Combine(_configAppPath, "config");
+        _appSettingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local/share/musicDatabaseApp_myp2");
+        _filePath = Path.Combine(_appSettingsPath, "config");
     }
 
-    private void checkPath()
+    private void CheckPath()
     {
-        if(!Directory.Exists(_configAppPath))
-            Directory.CreateDirectory(_configAppPath);
+        if(!Directory.Exists(_appSettingsPath))
+            Directory.CreateDirectory(_appSettingsPath);
         
         if(!File.Exists(_filePath))
         {
@@ -24,21 +24,22 @@ public class DirectoryManager
         }   
     }
 
-    public string getConfigAppPath()
+    public string GetAppSettingsPath()
     {
-        checkPath();
-        return _configAppPath;
+        CheckPath();
+        return _appSettingsPath;
     }
 
-    public string getFilePath()
+    public string GetFilePath()
     {
-        checkPath();
+        CheckPath();
         return _filePath;
     }
+    
 
-    public string getDirectoryPath()
+    public string GetDirectoryPath()
     {
-        checkPath();
+        CheckPath();
         string directoryPath = "";
         using (StreamReader reader = new StreamReader(_filePath))
         {
@@ -47,12 +48,10 @@ public class DirectoryManager
         return directoryPath;
     }
 
-    public void setDirectoryPath(string newPath)
+    public void SetDirectoryPath(string newPath)
     {
-        checkPath();
-        if(!Directory.Exists(newPath))
-            throw new DirectoryNotFoundException("El directorio ingresado no es válido");
-
+        CheckPath();
+        
         using (StreamWriter writer = new StreamWriter(_filePath, false))
         {
             writer.WriteLine(newPath);
