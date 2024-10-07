@@ -49,25 +49,25 @@ public class MainWindow : Window
         ";
     }
 
-    /// ------------------------- Notification ------------------------- ///
+    /// ------------------------- Advice ------------------------- ///
 
-    public void Notification(string message, string advice = "Aviso")
+    public void Advice(string message, string advice = "Aviso")
     {
-        Dialog notificationDialog = new Dialog(advice, null, DialogFlags.Modal);
-        notificationDialog.SetSizeRequest(150, 100);
+        Dialog adviceDialog = new Dialog(advice, null, DialogFlags.Modal);
+        adviceDialog.SetSizeRequest(150, 100);
 
         Label dialogLabel = new Label(message);
-        notificationDialog.ContentArea.PackStart(dialogLabel, true, false, 1);
+        adviceDialog.ContentArea.PackStart(dialogLabel, true, false, 1);
         dialogLabel.Show();
-        notificationDialog.AddButton("Salir", ResponseType.Close);
+        adviceDialog.AddButton("Salir", ResponseType.Close);
 
-        notificationDialog.Response += (o, args) =>
+        adviceDialog.Response += (o, args) =>
         {
-            notificationDialog.Hide();
-            notificationDialog.Dispose();
+            adviceDialog.Hide();
+            adviceDialog.Dispose();
         };
 
-        notificationDialog.ShowAll();
+        adviceDialog.ShowAll();
     }
 
     /// ------------------------- Boxes ------------------------- ///
