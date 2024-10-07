@@ -1,6 +1,7 @@
 using System; 
 using System.IO; //Entrada y salida de archivos
 using System.Text; //Para StringBuilder
+using System.Collections.Generic;
 
 namespace MusicDatabase.miner;
 
@@ -13,21 +14,42 @@ public class Miner
         _dbm = dbm;
     }
 
+    private void GetFiles(string directoryPath, List<string> mp3Files)
+    {
+        string[] mp3FilesInDirectory = Directory.GetFiles(directoryPath, "*.mp3");
+        mp3Files.AddRange(mp3FilesInDirectory);
+
+        string[] subDirectories = Directory.GetDirectories(directoryPath);
+        foreach(string subDirectory in subDirectories)
+        {
+            try
+            {
+                GetFiles(subDirectory, mp3Files);
+            }
+            catch(UnauthorizedAccessException uae)
+            {
+                Console.WriteLine(uae.Message);
+                continue;
+            }
+        }
+    }
+
     public void Mine(string directoryPath)
     {
         if(Directory.Exists(directoryPath))
         {
             try
             {  
-                Console.WriteLine("Número de archivos: " + Directory.GetFiles(directoryPath,"*",SearchOption.AllDirectories).Length);
+                //Console.WriteLine("Número de archivos: " + Directory.GetFiles(directoryPath,"*",SearchOption.AllDirectories).Length);
 
-                string[] filesMp3 = Directory.GetFiles(directoryPath, "*.mp3", SearchOption.AllDirectories);
+                List<string> mp3Files = new List<string>();
+                    GetFiles(directoryPath, mp3Files);
 
-                Console.WriteLine("Número de archivos mp3: " + filesMp3.Length);
-                if(filesMp3.Length > 0)
+                Console.WriteLine("Número de archivos mp3: " + mp3Files.Count);
+                if(mp3Files.Count > 0)
                 {
                     Console.WriteLine("Se encontraron los siguientes archivos mp3:");
-                    foreach(string file in filesMp3)
+                    foreach(string file in mp3Files)
                     {
                         Console.WriteLine(new string('-', 40));
                         ReadLabels(file);
@@ -74,9 +96,9 @@ public class Miner
             Console.WriteLine(mp3Info.ToString());
 
         }
-        catch(UnauthorizedAccessException ex)
+        catch(UnauthorizedAccessException uaex)
         {
-            Console.WriteLine($"No se pudo acceder al archivo \"{file}\", {ex.Message} ");
+            Console.WriteLine(uaex.Message);
         }
         catch(Exception ex)
         {
