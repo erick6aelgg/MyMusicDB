@@ -40,8 +40,6 @@ public class Miner
         {
             try
             {  
-                //Console.WriteLine("Número de archivos: " + Directory.GetFiles(directoryPath,"*",SearchOption.AllDirectories).Length);
-
                 List<string> mp3Files = new List<string>();
                     GetFiles(directoryPath, mp3Files);
 
@@ -94,7 +92,6 @@ public class Miner
             mp3Info.AppendLine($"Género: {genre}");
             mp3Info.AppendLine($"Número de pista: {ReadTrackNumber(mp3File)}");
             Console.WriteLine(mp3Info.ToString());
-
         }
         catch(UnauthorizedAccessException uaex)
         {

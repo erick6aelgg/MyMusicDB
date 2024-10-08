@@ -4,9 +4,23 @@ using System.Data.SQLite; //Para manejar la base de datos.
 
 namespace MusicDatabase.miner;
 
+public class DatabaseAddSuccessEventArgs : EventArgs
+{
+    public int ItemId { get; }
+
+    public DatabaseAddSuccessEventArgs(int itemId)
+    {
+        ItemId = itemId;
+        Console.WriteLine("Sucedió el evento 2");
+
+    }
+}
+
 public class DatabaseManager{
     private string _dbPath;
     private string _connectionStr;
+
+    public event EventHandler<DatabaseAddSuccessEventArgs> DatabaseAddSuccess;
 
     public DatabaseManager(string appDirectory)
     {
@@ -176,25 +190,31 @@ public class DatabaseManager{
     }
 
 /// ------------------------------ Song  ------------------------------ ///
-    
+
     public void AddSong(string performer, string album, string path, string title, int track, int year, string genre)
     {
         DatabaseCheck();
 
         string albumPath = Path.GetDirectoryName(path);
-
-        bool performerFound = GetPerformerID(performer) != -1; 
-        bool albumFound = GetAlbumID(albumPath) != -1;
+        
+        int id_performer = GetPerformerID(performer);
+        int id_album = GetAlbumID(albumPath);
+        
+        bool performerFound = id_performer != -1; 
+        bool albumFound = id_album != -1;
         bool songFound = GetSongID(path) != -1;
         
         if(!performerFound)
+        {
             AddPerformer(performer);
+            id_performer = GetPerformerID(performer);
+        }
 
         if(!albumFound)
+        {
             AddAlbum(Path.GetDirectoryName(path), album ,year);
-
-        int id_performer = GetPerformerID(performer);
-        int id_album = GetAlbumID(albumPath);
+            id_album = GetAlbumID(album);
+        }    
 
         if(!songFound)
         {
@@ -213,6 +233,7 @@ public class DatabaseManager{
                     command.Parameters.AddWithValue("@year", year);
                     command.Parameters.AddWithValue("@genre", genre);
                     command.ExecuteNonQuery();
+                    OnDatabaseAddSuccess(GetSongID(path));
                 }
             }
         }
@@ -235,7 +256,12 @@ public class DatabaseManager{
                 return result != null ? Convert.ToInt32(result) : -1;
             }
         }
-        
+    }
+
+    protected virtual void OnDatabaseAddSuccess(int newId)
+    {
+        Console.WriteLine("Evento convocado");
+        DatabaseAddSuccess?.Invoke(this, new DatabaseAddSuccessEventArgs(newId));
     }
 
 

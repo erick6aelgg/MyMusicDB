@@ -9,15 +9,36 @@ public class Controller
 {   
     private MainWindow _mainWindow;
     private DirectoryManager _directoryManager;
+    private DatabaseManager _databaseManager; 
 
     public Controller()
     {
         _mainWindow = new MainWindow();
         _directoryManager = new DirectoryManager();
+        _databaseManager = new DatabaseManager(_directoryManager.GetAppSettingsPath());
 
         _mainWindow.ChangeDirectoryClicked += OnChangeDirectory;
         _mainWindow.MineDirectoryClicked += OnMineDirectory;
         _mainWindow.GetSongListView().RowActivatedEvent += OnRowActivatedEvent;
+
+        _databaseManager.DatabaseAddSuccess += OnDatabaseAddSuccess;
+
+    }
+
+    /// ------------------------- Database ------------------------- ///
+
+    private void InitialDatabaseRead()
+    {
+        _mainWindow.GetSongListView().AddRow(006, "NUEVA ROLA", "ARTISTA(S)", "ÁLBUM");
+    }
+
+    private void OnDatabaseAddSuccess(object sender, DatabaseAddSuccessEventArgs e)
+    {
+        Console.WriteLine("Sucedió evento");
+
+        int newId = e.ItemId;
+        //Conseguir los datos de la canción.
+        _mainWindow.GetSongListView().AddRow(newId, "NUEVA ROLA", "ARTISTA(S)", "ÁLBUM");
     }
 
     /// ------------------------- Directory Select ------------------------- ///
@@ -70,8 +91,7 @@ public class Controller
 
     public void OnMineDirectory(object sender, EventArgs e)
     {
-        DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
-        Miner miner = new Miner(dbm);
+        Miner miner = new Miner(_databaseManager);
 
         miner.Mine(_directoryManager.GetDirectoryPath());
     }

@@ -37,18 +37,14 @@ public class SongListView : ScrolledWindow
 
         _treeView.Model = _listStore;
 
-        AddRow(1,"Rola","Performer", "Álbum");
-        AddRow(2,"Rola","Performer", "Álbum");
-
-
         Add(_treeView);
 
         ShowAll();
     }
 
-    public void AddRow(int path, string title, string performer, string album)
+    public void AddRow(int id, string title, string performer, string album)
     {
-        _listStore.AppendValues(path, title, performer, album);
+        _listStore.AppendValues(id, title, performer, album);
     }
 
 
