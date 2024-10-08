@@ -201,8 +201,8 @@ public class DatabaseManager{
         int id_album = GetAlbumID(albumPath);
         
         bool performerFound = id_performer != -1; 
-        bool albumFound = id_album != -1;
-        bool songFound = GetSongID(path) != -1;
+        bool albumFound = id_album != -1; 
+        bool songFound = GetSongID(path) != -1; // true si son distintos (no lo encuentra)
         
         if(!performerFound)
         {
@@ -213,7 +213,7 @@ public class DatabaseManager{
         if(!albumFound)
         {
             AddAlbum(Path.GetDirectoryName(path), album ,year);
-            id_album = GetAlbumID(album);
+            id_album = GetAlbumID(albumPath);
         }    
 
         if(!songFound)
@@ -264,5 +264,16 @@ public class DatabaseManager{
         DatabaseAddSuccess?.Invoke(this, new DatabaseAddSuccessEventArgs(newId));
     }
 
+/// ------------------------------ Query  ------------------------------ ///
+
+    public int GetAlbumIdByRolaId(int id_rola)
+    {
+        return id_rola;
+    }
+
+    public int GetPerformerIdByRolaId(int id_rola)
+    {
+        return id_rola;
+    }
 
 }
