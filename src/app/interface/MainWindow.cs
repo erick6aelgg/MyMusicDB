@@ -13,6 +13,8 @@ public class MainWindow : Window
 
     public event EventHandler<EventArgs> ChangeDirectoryClicked;
     public event EventHandler<EventArgs> MineDirectoryClicked;
+
+    public SongListView GetSongListView(){ return songListView; }
     
     public MainWindow() : base("Mus1c_Dat4base")
     {

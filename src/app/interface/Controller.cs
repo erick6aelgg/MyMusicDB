@@ -17,6 +17,7 @@ public class Controller
 
         _mainWindow.ChangeDirectoryClicked += OnChangeDirectory;
         _mainWindow.MineDirectoryClicked += OnMineDirectory;
+        _mainWindow.GetSongListView().RowActivatedEvent += OnRowActivatedEvent;
     }
 
     /// ------------------------- Directory Select ------------------------- ///
@@ -75,4 +76,17 @@ public class Controller
         miner.Mine(_directoryManager.GetDirectoryPath());
     }
 
+    /// ------------------------- Song List View ------------------------- ///
+
+    public void OnRowActivatedEvent(object sender, RowActivatedArgs args)
+    {
+        TreeIter iter;
+        TreeView tv = _mainWindow.GetSongListView().GetTreeView();
+
+        if(tv.Model.GetIter(out iter, args.Path))
+        {
+            int id = (int)tv.Model.GetValue(iter, 0);
+            _mainWindow.Advice($"El id de la rola es\n{id}");
+        }
+    }
 }
