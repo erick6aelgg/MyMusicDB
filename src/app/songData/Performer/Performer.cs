@@ -5,29 +5,33 @@ namespace SongData.performer;
 
 public class Performer
 {
-    private int _id_performer;
-    private int _type;
-    private string _name;
-    private PerformerType _performerType;
+    public int IdPerformer { get; set; }
+    public int IdType { get; set; }
+    public string Name { get; set; }
+    public PerformerType PerformerType { get; set; }
 
     public Performer()
     {
-        //Se crea por defecto
-        _id_performer = -1;
-        _type = 3;
-        _name = "";
-        _performerType = null;
+        IdPerformer = -1;
+        IdType = 3;
+        Name = "";
+        PerformerType = null;
     }
 
-    public Performer(int id_performer, DatabaseManager dbm)
+    public Performer(int idPerformer, DatabaseManager dbm)
     {
-        //Usar un dbm para obtener los datos segun el Id
-        _id_performer = id_performer;
-        _type = 2;
-        _name = "";
-        if(_type == 0)
-            _performerType = new Person();
+        IdPerformer = idPerformer;
+        IdType = dbm.GetIdTypeByIdPerformer(idPerformer);
+        
+        if (IdType == 0)
+        {
+            PerformerType = new Person(IdType, IdPerformer, dbm);
+            Name = dbm.GetStageNameByIdPerson(PerformerType.GetSpecialId());
+        }
         else
-            _performerType = new Group();
+        {
+            PerformerType = new Group(IdType, IdPerformer, dbm);
+            Name = dbm.GetGroupNameByIdGroup(PerformerType.GetSpecialId());
+        }
     }
 }

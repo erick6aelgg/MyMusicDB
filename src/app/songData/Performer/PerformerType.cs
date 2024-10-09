@@ -5,26 +5,38 @@ namespace SongData.performer;
 
 public abstract class PerformerType
 {
-    private int _idPerformerType;
-    private string _popularName;
-    private int _initialDate;  
-    private int _finalDate;  
+    protected int IdPerformerType { get; set; }
+    protected string PopularName { get; set; }
+    protected string InitialDate { get; set; }
+    protected string FinalDate { get; set; }
 
     public PerformerType()
     {
-        //Se crea por defecto
-        _idPerformerType = -1;
-        _popularName = "";
-        _initialDate = -1;
-        _finalDate = -1;
+        IdPerformerType = -1;
+        PopularName = "";
+        InitialDate = "";
+        FinalDate = "";
     }
 
-    public PerformerType(int idPerformerType, DatabaseManager dbm)
+    public PerformerType(int idType, int idPerformer, DatabaseManager dbm)
     {
-        //Usar un dbm para obtener los datos segun el Id
-        _idPerformerType = idPerformerType;
-        _popularName = "";
-        _initialDate = 0;
-        _finalDate = 0;
+        if (idType == 0)
+        {   
+            string name = dbm.GetPopularNameByIdPerformer(idPerformer);
+            IdPerformerType = dbm.GetIdPersonByPerformerName(name);
+            PopularName = dbm.GetStageNameByIdPerson(IdPerformerType);
+            InitialDate = dbm.GetBirthDateByIdPerson(IdPerformerType);
+            FinalDate = dbm.GetDeathDateByIdPerson(IdPerformerType);
+        }
+        else
+        {
+            IdPerformerType = dbm.GetIdGroupByPerformerName(dbm.GetPopularNameByIdPerformer(idPerformer));
+            PopularName = dbm.GetGroupNameByIdGroup(IdPerformerType);
+            InitialDate = dbm.GetStartDateByIdGroup(IdPerformerType);
+            FinalDate = dbm.GetEndDateByIdGroup(IdPerformerType);
+        }
     }
+
+    public abstract int GetSpecialId();
+
 }

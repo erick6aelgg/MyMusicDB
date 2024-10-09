@@ -2,6 +2,8 @@ using System;
 using Gtk;
 using System.IO;
 using MusicDatabase.miner;
+using SongData;
+using SongData.performer;
 
 namespace MusicDatabase.ui;
 
@@ -9,7 +11,9 @@ public class Controller
 {   
     private MainWindow _mainWindow;
     private DirectoryManager _directoryManager;
-    private DatabaseManager _databaseManager; 
+    private DatabaseManager _databaseManager;
+    private Song _currentSong;
+    private Performer _currentPerformer;
 
     public Controller()
     {
@@ -22,7 +26,6 @@ public class Controller
         _mainWindow.GetSongListView().RowActivatedEvent += OnRowActivatedEvent;
 
         _databaseManager.DatabaseAddSuccess += OnDatabaseAddSuccess;
-
     }
 
     /// ------------------------- Database ------------------------- ///
@@ -34,11 +37,11 @@ public class Controller
 
     private void OnDatabaseAddSuccess(object sender, DatabaseAddSuccessEventArgs e)
     {
-        Console.WriteLine("Sucedió evento");
-
         int newId = e.ItemId;
-        //Conseguir los datos de la canción.
-        _mainWindow.GetSongListView().AddRow(newId, "NUEVA ROLA", "ARTISTA(S)", "ÁLBUM");
+        string title = _databaseManager.GetTitleByIdRola(newId);
+        string performer = _databaseManager.GetPerformerNameByIdRola(newId);
+        string album = _databaseManager.GetAlbumNameByIdRola(newId);
+        _mainWindow.GetSongListView().AddRow(newId, title, performer, album);
     }
 
     /// ------------------------- Directory Select ------------------------- ///
@@ -106,7 +109,9 @@ public class Controller
         if(tv.Model.GetIter(out iter, args.Path))
         {
             int id = (int)tv.Model.GetValue(iter, 0);
-            _mainWindow.Advice($"El id de la rola es\n{id}");
+            _currentSong = new Song(id, new DatabaseManager(_directoryManager.GetAppSettingsPath()));
+            _currentPerformer = _currentSong.Performer;
+            _mainWindow.Advice(_currentSong.ToString());
         }
     }
 }

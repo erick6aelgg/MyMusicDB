@@ -6,26 +6,24 @@ namespace SongData;
 
 public class Album
 {
-    private int _id_album;
-    private string _albumPath;
-    private string _name;
-    private int _year;
+    public int IdAlbum { get; set; }
+    public string AlbumPath { get; set; }
+    public string Name { get; set; }
+    public int Year { get; set; }
 
     public Album()
     {
-        //Se crea por defecto
-        _id_album = -1;
-        _albumPath = "";
-        _name = "";
-        _year = -1;
+        IdAlbum = -1;
+        AlbumPath = "";
+        Name = "";
+        Year = -1;
     }
 
-    public Album(int id_album, DatabaseManager dbm)
+    public Album(int idAlbum, DatabaseManager dbm)
     {
-        //Usar un dbm para obtener los datos segun el Id
-        _id_album = id_album;
-        _albumPath = "";
-        _name = "";
-        _year = 0;
+        IdAlbum = idAlbum;
+        AlbumPath = dbm.GetAlbumPathByIdAlbum(IdAlbum);
+        Name = dbm.GetAlbumNameByIdAlbum(IdAlbum);
+        Year = dbm.GetAlbumYearByIdAlbum(IdAlbum);
     }
 }

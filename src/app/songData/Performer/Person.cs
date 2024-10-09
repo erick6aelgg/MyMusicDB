@@ -6,20 +6,26 @@ namespace SongData.performer;
 
 public class Person : PerformerType
 {
-    private string _realName;
-    private List<string> _groups;
+    public int IdPerson { get; set; }
+    public string RealName { get; set; }
+    public List<string> Groups { get; set; }
 
-    public Person() : base ()
+    public Person() : base()
     {
-        //Se crea por defecto.
-        _realName = "";
-        _groups = new List<string>();
+        RealName = "";
+        Groups = new List<string>();
     }
 
-    public Person(int idPerformerType, DatabaseManager dbm) : base (idPerformerType,  dbm)
+    public Person(int idType, int idPerformer, DatabaseManager dbm) : base(idType, idPerformer, dbm)
     {
-        //Usar un dbm para obtener los datos segun el Id.
-        _realName = ""; 
-        _groups = new List<string>(); //El dbm nos da esta información.
+        IdPerson = dbm.GetIdPersonByPerformerName(dbm.GetPopularNameByIdPerformer(idPerformer));
+        RealName = dbm.GetRealNameByIdPerson(IdPerson);
+        Groups = dbm.GetGroupNamesByIdPerson(IdPerson);
+    }
+
+
+    public override int GetSpecialId()
+    {
+        return IdPerson;
     }
 }
