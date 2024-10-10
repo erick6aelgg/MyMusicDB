@@ -10,9 +10,17 @@ public class MainWindow : Window
     private Box mainBox;
     private CssProvider cssProvider;
     private SongListView songListView;
+    private Entry searchText;
+    private Entry pageSearch;
+    private Label totalPages;
 
     public event EventHandler<EventArgs> ChangeDirectoryClicked;
     public event EventHandler<EventArgs> MineDirectoryClicked;
+    public event EventHandler<string> SearchRequestClicked;
+    public event EventHandler<EventArgs> RechargeRequestClicked;
+    public event EventHandler<EventArgs> PreviousPageClicked;
+    public event EventHandler<string> SearchPageKeyPress;
+    public event EventHandler<EventArgs> NextPageClicked;
 
     public SongListView GetSongListView(){ return songListView; }
     
@@ -115,12 +123,21 @@ public class MainWindow : Window
 
     private void MiddleUpSection(Box middleBox)
     {
-        Box upBox = new Box(Orientation.Vertical, 0);
+        Box upBox = new Box(Orientation.Horizontal, 0);
 
-        Entry searchBox = new Entry();
-        searchBox.PlaceholderText = "Ingrese el titulo de una canción..."; 
+        searchText = new Entry();
+        searchText.PlaceholderText = "Ingrese el titulo de una canción..."; 
+        searchText.Activated += OnSearchRequestClicked;
 
-        upBox.PackStart(searchBox, true, true, 0);
+        Button searchRequest = new Button("Buscar");
+        searchRequest.Clicked += OnSearchRequestClicked;
+
+        Button rechargeRequest = new Button("Recargar");
+        rechargeRequest.Clicked += OnRechargeRequestClicked;
+
+        upBox.PackStart(searchText, true, true, 0);
+        upBox.PackStart(searchRequest, false, false, 0);
+        upBox.PackStart(rechargeRequest, false, false, 0);
         middleBox.PackStart(upBox, false, false,0);
     }
 
@@ -130,7 +147,27 @@ public class MainWindow : Window
 
         songListView = new SongListView();
 
+        Box bottomBottomBox = new Box(Orientation.Horizontal, 0);
+        Button previousPage = new Button("Anterior");
+        previousPage.Clicked += OnPreviousPageClicked;
+
+        pageSearch = new Entry();
+        pageSearch.PlaceholderText = "1";
+        pageSearch.Activated += OnSearchPageKeyPress;
+
+        totalPages = new Label("1");
+
+        Button nextPage = new Button("Siguiente");
+        nextPage.Clicked += OnNextPageClicked;
+
+        bottomBottomBox.PackStart(previousPage, true, true, 0);
+        bottomBottomBox.PackStart(pageSearch, false, false, 0);
+        bottomBottomBox.PackStart(totalPages, false, true, 30);
+        bottomBottomBox.PackStart(nextPage, true, true, 0);
+
         middleBox.PackStart(songListView, true, true, 0);
+
+        middleBox.PackStart(bottomBottomBox, false, false, 0);
     }
 
     private void RightSection()
@@ -163,7 +200,51 @@ public class MainWindow : Window
     private void OnMineDirectoryClicked(object sender, EventArgs e)
     {
         MineDirectoryClicked?.Invoke(sender, e);
-    }    
+    }  
+
+    /// ------------------------- Song List View ------------------------- ///
+
+    public void UpdatePage(uint newPage)
+    {
+        pageSearch.PlaceholderText = $"{newPage}";
+    }
+
+    public void UpdateTotalPages(uint newTotal)
+    {
+        totalPages.Text = $"/ {newTotal}";
+    }
+
+    private void OnSearchKeyPress(object sender, EventArgs e)
+    {
+        OnSearchRequestClicked(sender, e);
+    }
+
+    private void OnSearchRequestClicked(object sender, EventArgs e)
+    {
+        string search = searchText.Text;
+        SearchRequestClicked?.Invoke(this, search);
+    }
+
+    private void OnRechargeRequestClicked(object sender, EventArgs e)
+    {
+        RechargeRequestClicked?.Invoke(sender, e);
+    }
+
+    private void OnPreviousPageClicked(object sender, EventArgs e)
+    {
+        PreviousPageClicked?.Invoke(sender, e);
+    }
+
+    private void OnSearchPageKeyPress(object sender, EventArgs e)
+    {
+        string newPage = pageSearch.Text;
+        SearchPageKeyPress?.Invoke(this, newPage);
+    }
+
+    private void OnNextPageClicked(object sender, EventArgs e)
+    {
+        NextPageClicked?.Invoke(sender, e);
+    }
 
     /// ------------------------- CoverArt ------------------------- ///
 

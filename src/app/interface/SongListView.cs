@@ -47,5 +47,9 @@ public class SongListView : ScrolledWindow
         _listStore.AppendValues(id, title, performer, album);
     }
 
-
+    public void Clear()
+    {
+        _listStore.Clear();
+    }
+    
 }

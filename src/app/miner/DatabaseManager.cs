@@ -6,21 +6,10 @@ using System.Collections.Generic;
 
 namespace MusicDatabase.miner;
 
-public class DatabaseAddSuccessEventArgs : EventArgs
-{
-    public int ItemId { get; }
-
-    public DatabaseAddSuccessEventArgs(int itemId)
-    {
-        ItemId = itemId;
-    }
-}
-
 public class DatabaseManager{
     private string _dbPath;
     private string _connectionStr;
 
-    public event EventHandler<DatabaseAddSuccessEventArgs> DatabaseAddSuccess;
 
     public DatabaseManager(string appDirectory)
     {
@@ -112,6 +101,51 @@ public class DatabaseManager{
                 FOREIGN KEY   (id_album) REFERENCES albums(id_album)
             );";
     } 
+
+/// ------------------------------ Database Info ------------------------------ ///
+
+    public uint GetRolasCount()
+    {
+        DatabaseCheck();
+        uint rolasCount = 0;
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string Query = "SELECT COUNT(*) FROM rolas";
+
+            using (SQLiteCommand command = new SQLiteCommand(Query, connection))
+            {
+                var result = command.ExecuteScalar();
+                rolasCount = result != null ? (uint)Convert.ToInt32(result) : 0;     
+            }
+            connection.Close();
+        }
+        return rolasCount;
+    }
+
+    public List<int> GetIdRolasList(uint limit, uint offset)
+    {
+        List<int> idList = new List<int>();
+        using(var connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+
+            string query = "SELECT id_rola FROM rolas LIMIT @limit OFFSET @offset";
+            using(var command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@limit", limit);
+                command.Parameters.AddWithValue("@offset", offset);
+
+                using(var reader = command.ExecuteReader())
+                {
+                    while(reader.Read())
+                        idList.Add(reader.GetInt32(0));
+                }
+            }
+            connection.Close();
+        }
+        return idList;
+    }
 
 /// ------------------------------ Performer ------------------------------ ///
 
@@ -254,7 +288,6 @@ public class DatabaseManager{
                     command.Parameters.AddWithValue("@year", year);
                     command.Parameters.AddWithValue("@genre", genre);
                     command.ExecuteNonQuery();
-                    OnDatabaseAddSuccess(GetSongID(path));
                 }
                 connection.Close();
             }
@@ -283,12 +316,6 @@ public class DatabaseManager{
         }
 
         return resultId;
-    }
-
-    protected virtual void OnDatabaseAddSuccess(int newId)
-    {
-        Console.WriteLine("Evento convocado");
-        DatabaseAddSuccess?.Invoke(this, new DatabaseAddSuccessEventArgs(newId));
     }
 
     /// ------------------------------ Group ------------------------------ ///
