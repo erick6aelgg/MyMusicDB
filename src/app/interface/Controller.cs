@@ -24,7 +24,7 @@ public class Controller
         _directoryManager = new DirectoryManager();
 
         _currentPage = 1;
-        _limit = 4;
+        _limit = 30;
         _totalPages = 1;
 
         _mainWindow.ChangeDirectoryClicked += OnChangeDirectory;
@@ -114,10 +114,11 @@ public class Controller
 
     private void OnSearchRequest(object sender, string searchRequest)
     {
-        string message = "No se ingresó ningun filtro.";
-        if(!string.IsNullOrEmpty(searchRequest))
-            message = $"Se ingresó: {searchRequest}";
-        _mainWindow.Advice(message);
+        if(string.IsNullOrEmpty(searchRequest))
+            RechargeSongListView();
+        else{
+            RechargeSongListView(searchRequest);
+        }
     }
 
     private void OnRechargeRequest(object sender, EventArgs e)
@@ -125,14 +126,28 @@ public class Controller
         RechargeSongListView();
     }
 
-    private void RechargeSongListView()
+    private void RechargeSongListView(string queryEntry = "")
     {
         DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
-        _totalPages = (uint)Math.Ceiling((double)dbm.GetRolasCount()/_limit);
-        _mainWindow.UpdateTotalPages(_totalPages);
+        double lenght = (double)dbm.GetRolasCount(); 
 
-        List<int> idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit);
+        _totalPages = (uint)Math.Ceiling(lenght/_limit);
+        _mainWindow.UpdateTotalPages(_totalPages);
+        
+        if(_currentPage > _totalPages)
+        {
+            _currentPage = _totalPages;
+            _mainWindow.UpdatePage(_currentPage);
+        }
+
+        List<int> idList = new List<int>();
+        if(string.IsNullOrEmpty(queryEntry))
+            idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit);
+        else
+            idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit, dbm.QueryByOrder());
+        
         _mainWindow.GetSongListView().Clear();
+
         foreach(int id in idList)
         {
             SimpleSong ss = new SimpleSong(id, dbm);
@@ -146,11 +161,11 @@ public class Controller
     {
         if(_currentPage > 1)
         {
-            RechargeSongListView();
             _currentPage--;
             if(_currentPage > _totalPages)
                 _currentPage = _totalPages;
             _mainWindow.UpdatePage(_currentPage);
+            RechargeSongListView();
         }
         else
         {
@@ -169,9 +184,10 @@ public class Controller
                 _mainWindow.Advice("Ingrese un número menor al total de páginas");
             else
             {
-                RechargeSongListView();
                 _currentPage = newPage;
                 _mainWindow.UpdatePage(_currentPage);
+                RechargeSongListView();
+
             }
         }
         catch(FormatException)
@@ -192,9 +208,9 @@ public class Controller
     {
         if(_currentPage < _totalPages)
         {   
-            RechargeSongListView();
             _currentPage++;
             _mainWindow.UpdatePage(_currentPage);
+            RechargeSongListView();
         }
         else
         {

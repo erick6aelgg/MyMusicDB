@@ -1,5 +1,6 @@
 using System;
 using System.IO; //Entrada y salida de archivos
+using System.Text;
 using System.Data.SQLite; //Para manejar la base de datos.
 using System.Collections.Generic;
 
@@ -104,16 +105,15 @@ public class DatabaseManager{
 
 /// ------------------------------ Database Info ------------------------------ ///
 
-    public uint GetRolasCount()
+    public uint GetRolasCount(string query = "SELECT COUNT(*) FROM rolas;")
     {
         DatabaseCheck();
         uint rolasCount = 0;
         using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
         {
             connection.Open();
-            string Query = "SELECT COUNT(*) FROM rolas";
 
-            using (SQLiteCommand command = new SQLiteCommand(Query, connection))
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
             {
                 var result = command.ExecuteScalar();
                 rolasCount = result != null ? (uint)Convert.ToInt32(result) : 0;     
@@ -123,14 +123,37 @@ public class DatabaseManager{
         return rolasCount;
     }
 
-    public List<int> GetIdRolasList(uint limit, uint offset)
+    public string QueryByTitle(string title = "")
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append("SELECT rolas.id_rola FROM rolas ");
+        sb.Append("JOIN performers ON rolas.id_performer = performers.id_performer ");
+        sb.Append("JOIN albums ON rolas.id_album = albums.id_album ");
+        if(!string.IsNullOrEmpty(title))
+            sb.Append($"WHERE rolas.title LIKE \'%{title}%\' ");
+        sb.Append("ORDER BY rolas.title ASC, performers.name ASC, albums.year ASC, albums.name ASC");
+        return sb.ToString();
+    }
+
+    public string QueryByOrder()
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append("SELECT rolas.id_rola FROM rolas ");
+        sb.Append("JOIN performers ON rolas.id_performer = performers.id_performer ");
+        sb.Append("JOIN albums ON rolas.id_album = albums.id_album ");
+        sb.Append("ORDER BY performers.name ASC, albums.year ASC, albums.name ASC");
+        return sb.ToString();
+    }
+
+    public List<int> GetIdRolasList(uint limit, uint offset, string query = "SELECT rolas.id_rola FROM rolas ORDER BY title ASC")
     {
         List<int> idList = new List<int>();
+        DatabaseCheck();
         using(var connection = new SQLiteConnection(_connectionStr))
         {
             connection.Open();
-
-            string query = "SELECT id_rola FROM rolas LIMIT @limit OFFSET @offset";
+            
+            query = query + " LIMIT @limit OFFSET @offset;";
             using(var command = new SQLiteCommand(query, connection))
             {
                 command.Parameters.AddWithValue("@limit", limit);
@@ -145,6 +168,22 @@ public class DatabaseManager{
             connection.Close();
         }
         return idList;
+    }
+
+    public void RolasClear()
+    {
+        DatabaseCheck();
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string Query = "DELETE FROM rolas;";
+
+            using (SQLiteCommand command = new SQLiteCommand(Query, connection))
+            {
+                command.ExecuteNonQuery();
+            }
+            connection.Close();
+        }
     }
 
 /// ------------------------------ Performer ------------------------------ ///

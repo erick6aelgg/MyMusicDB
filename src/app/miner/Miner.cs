@@ -47,6 +47,7 @@ public class Miner
                 if(mp3Files.Count > 0)
                 {
                     Console.WriteLine("Se encontraron los siguientes archivos mp3:");
+                    _dbm.RolasClear();
                     foreach(string file in mp3Files)
                     {
                         Console.WriteLine(new string('-', 40));
