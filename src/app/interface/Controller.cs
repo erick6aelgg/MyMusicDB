@@ -166,7 +166,7 @@ public class Controller
         }
     }
 
-    private string GetIconPath()
+    public static string GetIconPath()
     {
         string appPath = AppDomain.CurrentDomain.BaseDirectory;
         return Path.Combine(appPath, "resources", "icon.png");
@@ -183,8 +183,24 @@ public class Controller
 
     private void OnEntryChanged1(object sender, string title)
     {
-        
-        _currentSong.Title = title;
+        try
+        {
+            Mp3Labels.SetTitle(_currentSong.SongPath, title);
+            DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
+            dbm.SetNewTitleByIdRola(_currentSong.Id_Rola, title);
+            _currentSong.Title = title;
+        }
+        catch(SQLiteException sqle)
+        {
+            if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
+                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo más tarde.");
+            else
+                _mainWindow.Advice(sqle.Message);
+        }
+        catch(FileNotFoundException)
+        {
+            _mainWindow.Advice("No se encontró el archivo");
+        }
     }
 
     private void OnEntryChanged2(object sender, string year)
@@ -193,7 +209,14 @@ public class Controller
         {
             int y = int.Parse(year);
             if(y <= DateTime.Now.Year)
-                _currentSong.Year = int.Parse(year);
+            {
+                Mp3Labels.SetYear(_currentSong.SongPath, (uint)y);
+
+                DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
+                dbm.SetNewYearByIdRola(_currentSong.Id_Rola, y);
+
+                _currentSong.Year = y;
+            }
             else
                 _mainWindow.Advice("Ingrese un año válido");
         }
@@ -201,11 +224,45 @@ public class Controller
         {
             _mainWindow.Advice("Ingrese un número para especificar el año");
         }
+        catch(SQLiteException sqle)
+        {
+            if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
+                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo más tarde.");
+            else
+                _mainWindow.Advice(sqle.Message);
+        }
+        catch(FileNotFoundException)
+        {
+            _mainWindow.Advice("No se encontró el archivo");
+        }
+        catch(OverflowException)
+        {
+            _mainWindow.Advice("Ingrese un número válido");
+        }
     }
 
     private void OnEntryChanged3(object sender, string genre)
     {
-        _currentSong.Genre = genre;
+        
+        try
+        {
+            Mp3Labels.SetGenre(_currentSong.SongPath, genre);
+
+            DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
+            dbm.SetNewGenreByIdRola(_currentSong.Id_Rola, genre);
+            _currentSong.Genre = genre;
+        }
+        catch(FileNotFoundException)
+        {
+            _mainWindow.Advice("No se encontró el archivo");
+        }
+        catch(SQLiteException sqle)
+        {
+            if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
+                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo más tarde.");
+            else
+                _mainWindow.Advice(sqle.Message);
+        }
     }
 
     private void OnEntryChanged4(object sender, string track)
@@ -214,13 +271,35 @@ public class Controller
         {
             int t = int.Parse(track);
             if(t >= 0)
-                _currentSong.Track = int.Parse(track);
+            {
+                Mp3Labels.SetTrack(_currentSong.SongPath, (uint)t);
+
+                DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
+                dbm.SetNewTrackByIdRola(_currentSong.Id_Rola, t);
+
+                _currentSong.Track = t;
+            }
             else
-                _mainWindow.Advice("Ingrese un número válido");
+                _mainWindow.Advice("Ingrese un año válido");
         }
         catch(FormatException)
         {
-            _mainWindow.Advice("Ingrese un número para especificar el track");
+            _mainWindow.Advice("Ingrese un número para especificar el año");
+        }
+        catch(SQLiteException sqle)
+        {
+            if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
+                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo más tarde.");
+            else
+                _mainWindow.Advice(sqle.Message);
+        }
+        catch(FileNotFoundException)
+        {
+            _mainWindow.Advice("No se encontró el archivo");
+        }
+        catch(OverflowException)
+        {
+            _mainWindow.Advice("Ingrese un número válido");
         }
     }
 

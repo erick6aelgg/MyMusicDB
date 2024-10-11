@@ -886,8 +886,8 @@ public class DatabaseManager{
                 command.Parameters.AddWithValue($"@name", performerName);
                 var result = command.ExecuteScalar();
                 resultInt  = result != null ? Convert.ToInt32(result) : -1;
-                connection.Close();
             }
+                connection.Close();
         }
         return resultInt;
     }
@@ -901,4 +901,63 @@ public class DatabaseManager{
     {
         return GetSpecialIdByPerformerName(performerName, "id_group", "groups");
     }
+
+
+    /// ---------------------------------------- Edit ---------------------------------------- ///
+
+    private void EditFromTableStringById(int id_rola, string newValue, string updateType, string table) 
+    {
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string query = $"UPDATE {table} SET {updateType} = @new_value WHERE id_rola = @id_rola;";
+
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue($"@id_rola", id_rola);
+                command.Parameters.AddWithValue($"@new_value", newValue);
+                var result = command.ExecuteNonQuery();
+            }
+            connection.Close();
+        }
+    }
+
+    private void EditFromTableIntById(int id_rola, int newValue, string updateType, string table) 
+    {
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string query = $"UPDATE {table} SET {updateType} = @new_value WHERE id_rola = @id_rola;";
+
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue($"@id_rola", id_rola);
+                command.Parameters.AddWithValue($"@new_value", newValue);
+                var result = command.ExecuteNonQuery();
+            }
+            connection.Close();
+        }
+    }
+
+
+    public void SetNewTitleByIdRola(int id_rola, string title)
+    {
+        EditFromTableStringById(id_rola, title, "title", "rolas");
+    }
+
+    public void SetNewYearByIdRola(int id_rola, int year)
+    {
+        EditFromTableIntById(id_rola, year, "year", "rolas");
+    }
+
+    public void SetNewGenreByIdRola(int id_rola, string genre)
+    {
+        EditFromTableStringById(id_rola, genre, "genre", "rolas");
+    }
+
+    public void SetNewTrackByIdRola(int id_rola, int track)
+    {
+        EditFromTableIntById(id_rola, track, "track", "rolas");
+    }
+
 }
