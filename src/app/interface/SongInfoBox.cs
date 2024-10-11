@@ -4,12 +4,15 @@ using Gdk;
 using System.IO;
 using System.Text;
 
+namespace MusicDatabase.ui;
+
 public class SongInfoBox : Box
 {
-    
+    private SongDataBox songDataBox;
+    private SongPlayBox songPlayBox;
+
     private Image _image;
     private Gdk.Pixbuf _pixbuf;
-    private Label text;
     private string _artWorkPath;
 
     public SongInfoBox(int space = 0): base(Orientation.Vertical, space)
@@ -28,9 +31,23 @@ public class SongInfoBox : Box
         
         PackStart(_image, true, true, 5);
 
-        text = new Label("Aquí van botones para\nreproducir la música");
-        PackStart(text, false, false, 5);
-    }   
+        songDataBox = new SongDataBox();
+        songDataBox.Halign = Align.Center;
+        PackStart(songDataBox, true, true, 5);
+
+        songPlayBox = new SongPlayBox();
+        PackStart(songPlayBox, false, true, 5);
+    }
+
+    public SongDataBox GetSongDataBox()
+    {
+        return songDataBox;
+    }
+
+    public SongPlayBox GetSongPlayBox()
+    {
+        return songPlayBox;
+    }
 
     public string GetArtWorkPath()
     {

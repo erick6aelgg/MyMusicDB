@@ -25,6 +25,7 @@ public class MainWindow : Window
 
     public SongInfoBox GetSongInfoBox(){ return songInfoBox; }
     public SongListView GetSongListView(){ return songListView; }
+    public SongDataBox GetSongDataBox() { return GetSongInfoBox().GetSongDataBox(); }
     
     public MainWindow() : base("Mus1c_Dat4base")
     {
@@ -160,11 +161,11 @@ public class MainWindow : Window
         Button previousPage = new Button("Anterior");
         previousPage.Clicked += OnPreviousPageClicked;
 
-        pageSearch = new Entry();
-        pageSearch.PlaceholderText = "1";
+        pageSearch = new Entry("0");
+        pageSearch.PlaceholderText = "0";
         pageSearch.Activated += OnSearchPageKeyPress;
 
-        totalPages = new Label("1");
+        totalPages = new Label("0");
 
         Button nextPage = new Button("Siguiente");
         nextPage.Clicked += OnNextPageClicked;
@@ -211,12 +212,13 @@ public class MainWindow : Window
 
     /// ------------------------- Song List View ------------------------- ///
 
-    public void UpdatePage(uint newPage)
+    public void UpdatePage(string newPage)
     {
-        pageSearch.PlaceholderText = $"{newPage}";
+        pageSearch.Text = newPage;
+        pageSearch.PlaceholderText = newPage;
     }
 
-    public void UpdateTotalPages(uint newTotal)
+    public void UpdateTotalPages(string newTotal)
     {
         totalPages.Text = $"/ {newTotal}";
     }

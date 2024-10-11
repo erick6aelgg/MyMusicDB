@@ -491,8 +491,8 @@ public class DatabaseManager{
                     if (reader.Read())
                     {
                         album.Id_Album = reader.GetInt32(0);
-                        album.Name = reader.IsDBNull(1) ? "" : reader.GetString(1);
-                        album.AlbumPath = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                        album.AlbumPath = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        album.Name = reader.IsDBNull(2) ? "" : reader.GetString(2);
                         album.Year = reader.GetInt32(3);
                     }
                 }

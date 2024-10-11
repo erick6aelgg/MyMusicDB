@@ -48,6 +48,10 @@ public class Controller
         _mainWindow.SearchPageKeyPress += OnSearchPage;
         _mainWindow.PreviousPageClicked += OnPreviousPage;
         _mainWindow.GetSongListView().RowActivatedEvent += OnRowActivatedEvent;
+        _mainWindow.GetSongDataBox().entryChanged1 += OnEntryChanged1;
+        _mainWindow.GetSongDataBox().entryChanged2 += OnEntryChanged2;
+        _mainWindow.GetSongDataBox().entryChanged3 += OnEntryChanged3;
+        _mainWindow.GetSongDataBox().entryChanged4 += OnEntryChanged4;
 
     }
 
@@ -150,8 +154,8 @@ public class Controller
 
                 if(File.Exists(imagePath))
                     _mainWindow.GetSongInfoBox().UpdateArtWork(imagePath, _mainWindow.GetWidth()/5); 
-
             }
+            UpdateSongDataEntry();
         }
         catch(SQLiteException sqle)
         {
@@ -166,6 +170,58 @@ public class Controller
     {
         string appPath = AppDomain.CurrentDomain.BaseDirectory;
         return Path.Combine(appPath, "resources", "icon.png");
+    }
+
+    private void UpdateSongDataEntry()
+    {
+        _mainWindow.GetSongDataBox().UpdateEntry1(_currentSong.Title);
+        _mainWindow.GetSongDataBox().UpdateEntry2($"{_currentSong.Year}");
+        _mainWindow.GetSongDataBox().UpdateEntry3(_currentSong.Genre);
+        _mainWindow.GetSongDataBox().UpdateEntry4($"{_currentSong.Track}");
+        _mainWindow.GetSongDataBox().UpdateAlbumButton(_currentSong.Album.Name);
+    }
+
+    private void OnEntryChanged1(object sender, string title)
+    {
+        
+        _currentSong.Title = title;
+    }
+
+    private void OnEntryChanged2(object sender, string year)
+    {
+        try
+        {
+            int y = int.Parse(year);
+            if(y <= DateTime.Now.Year)
+                _currentSong.Year = int.Parse(year);
+            else
+                _mainWindow.Advice("Ingrese un año válido");
+        }
+        catch(FormatException)
+        {
+            _mainWindow.Advice("Ingrese un número para especificar el año");
+        }
+    }
+
+    private void OnEntryChanged3(object sender, string genre)
+    {
+        _currentSong.Genre = genre;
+    }
+
+    private void OnEntryChanged4(object sender, string track)
+    {
+        try
+        {
+            int t = int.Parse(track);
+            if(t >= 0)
+                _currentSong.Track = int.Parse(track);
+            else
+                _mainWindow.Advice("Ingrese un número válido");
+        }
+        catch(FormatException)
+        {
+            _mainWindow.Advice("Ingrese un número para especificar el track");
+        }
     }
 
     private void OnSearchRequest(object sender, string searchRequest)
@@ -195,13 +251,14 @@ public class Controller
             double lenght = (double)dbm.GetRolasCount(); 
 
             _totalPages = (uint)Math.Ceiling(lenght/_limit);
-            _mainWindow.UpdateTotalPages(_totalPages);
+            _mainWindow.UpdateTotalPages($"{_totalPages}");
 
             if(_currentPage > _totalPages)
             {
                 _currentPage = _totalPages;
-                _mainWindow.UpdatePage(_currentPage);
             }
+            _mainWindow.UpdatePage($"{_currentPage}");
+
 
             List<int> idList = new List<int>();
             if(!filter)
@@ -238,7 +295,7 @@ public class Controller
             _currentPage--;
             if(_currentPage > _totalPages)
                 _currentPage = _totalPages;
-            _mainWindow.UpdatePage(_currentPage);
+            _mainWindow.UpdatePage($"{_currentPage}");
             RechargeSongListView();
         }
         else
@@ -259,7 +316,7 @@ public class Controller
             else
             {
                 _currentPage = newPage;
-                _mainWindow.UpdatePage(_currentPage);
+                _mainWindow.UpdatePage($"{_currentPage}");
                 RechargeSongListView();
 
             }
@@ -283,7 +340,7 @@ public class Controller
         if(_currentPage < _totalPages)
         {   
             _currentPage++;
-            _mainWindow.UpdatePage(_currentPage);
+            _mainWindow.UpdatePage($"{_currentPage}");
             RechargeSongListView();
         }
         else
