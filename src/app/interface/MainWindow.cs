@@ -1,6 +1,5 @@
 using System;
 using Gtk;
-using System.IO;
 using System.Text;
 
 namespace MusicDatabase.ui;
@@ -8,20 +7,23 @@ namespace MusicDatabase.ui;
 public class MainWindow : Window
 {
     private Box mainBox;
+    private SongInfoBox songInfoBox;
+
     private CssProvider cssProvider;
     private SongListView songListView;
     private Entry searchText;
     private Entry pageSearch;
     private Label totalPages;
 
-    public event EventHandler<EventArgs> ChangeDirectoryClicked;
     public event EventHandler<EventArgs> MineDirectoryClicked;
+    public event EventHandler<EventArgs> ChangeDirectoryClicked;
     public event EventHandler<string> SearchRequestClicked;
     public event EventHandler<EventArgs> RechargeRequestClicked;
     public event EventHandler<EventArgs> PreviousPageClicked;
     public event EventHandler<string> SearchPageKeyPress;
     public event EventHandler<EventArgs> NextPageClicked;
 
+    public SongInfoBox GetSongInfoBox(){ return songInfoBox; }
     public SongListView GetSongListView(){ return songListView; }
     
     public MainWindow() : base("Mus1c_Dat4base")
@@ -29,12 +31,19 @@ public class MainWindow : Window
         SetDefaultSize(500, 300);
         SetPosition(WindowPosition.Center);
 
+        songInfoBox = new SongInfoBox();
         ChargeColors();
         MainBoxSetup();
         Add(mainBox);
 
         DeleteEvent += delegate { Application.Quit(); };
         ShowAll();
+    }
+
+    public int GetWidth()
+    {
+        GetSize(out int width, out _);
+        return width;
     }
 
     /// ------------------------- Color setup ------------------------- ///
@@ -174,21 +183,19 @@ public class MainWindow : Window
     {
         Box rightBox = new Box(Orientation.Vertical, 0);
         rightBox.SetSizeRequest(250, -1);
-
         Button directoryButton = new Button("Seleccionar directorio");
         directoryButton.SetSizeRequest (100, 30); 
-        directoryButton.Clicked += OnChangeDirectoryClicked;    
+        directoryButton.Clicked += OnChangeDirectoryClicked;
+        
         rightBox.PackStart(directoryButton, false , false, 1);
-        
-        CoverArt(rightBox);
-        
-        Label text = new Label("Aquí van botones para\nreproducir la música");
-        rightBox.PackStart(text, true, false, 5);
 
+        SizeAllocated += songInfoBox.Resize;
+        
+        rightBox.PackStart(songInfoBox, true, true, 0);
         mainBox.PackStart(rightBox, true, true, 3);
     }
 
-    /// ------------------------- Directory Select ------------------------- ///
+    /// ------------------------- Change Directory ------------------------- ///
 
     private void OnChangeDirectoryClicked(object sender, EventArgs e)
     {
@@ -246,37 +253,4 @@ public class MainWindow : Window
         NextPageClicked?.Invoke(sender, e);
     }
 
-    /// ------------------------- CoverArt ------------------------- ///
-
-    //Falta refactorizar
-    private void CoverArt(Box box)
-    {   
-        Image img = null;
-        Gdk.Pixbuf coverArt = null;
-        string coverArtPath = Directory.GetCurrentDirectory() + "/resources/icon.png";
-
-        if(File.Exists(coverArtPath))
-        {
-            coverArt = new Gdk.Pixbuf(coverArtPath);
-            img = new Image(coverArtPath); 
-        }
-        else
-        {
-            img = new Image("");
-            img.SetSizeRequest(100,100);
-        }
-
-        SizeAllocated += (object o, SizeAllocatedArgs args) =>
-        {
-            int size = args.Allocation.Width/5;
-            if(File.Exists(coverArtPath) && img != null)
-            {
-                Gdk.Pixbuf coverArtR = coverArt.ScaleSimple(size, size, Gdk.InterpType.Bilinear);
-                img.Pixbuf = coverArtR;
-            }
-        };
-
-
-        box.PackStart(img, false, false, 30);
-    }
 }

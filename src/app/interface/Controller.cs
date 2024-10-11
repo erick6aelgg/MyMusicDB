@@ -1,10 +1,13 @@
 using System;
 using Gtk;
 using System.IO;
+using System.Data.SQLite;
 using MusicDatabase.miner;
 using SongData;
 using SongData.performer;
+using System.Reflection;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace MusicDatabase.ui;
 
@@ -21,6 +24,14 @@ public class Controller
     public Controller()
     {
         _mainWindow = new MainWindow();
+        try
+        {
+            _mainWindow.GetSongInfoBox().UpdateArtWork(GetIconPath(), _mainWindow.GetWidth()/5);
+        }catch(FileNotFoundException)
+        {
+            _mainWindow.Advice("No se encontró la imagen en los recursos.");
+        }
+
         _directoryManager = new DirectoryManager();
 
         _currentPage = 1;
@@ -88,10 +99,16 @@ public class Controller
 
     private void OnMineDirectory(object sender, EventArgs e)
     {
+        Thread mining = new Thread(new ThreadStart(MinerMining));
+        mining.Start();
+    }
+
+    private void MinerMining()
+    {
         DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
         Miner miner = new Miner(dbm);
-
         miner.Mine(_directoryManager.GetDirectoryPath());
+
 
         RechargeSongListView();
     }
@@ -102,14 +119,42 @@ public class Controller
     {
         TreeIter iter;
         TreeView tv = _mainWindow.GetSongListView().GetTreeView();
+        ImageManager im = new ImageManager(_directoryManager.GetAppSettingsPath());
 
         if(tv.Model.GetIter(out iter, args.Path))
         {
             int id = (int)tv.Model.GetValue(iter, 0);
             _currentSong = new Song(id, new DatabaseManager(_directoryManager.GetAppSettingsPath()));
             _currentPerformer = _currentSong.Performer;
-            _mainWindow.Advice(_currentSong.ToString(),  "Info de la Rola:");
+            
+            try
+            {
+                im.UpdateImage(_currentSong.SongPath);
+            }
+            catch(ArgumentNullException)
+            {
+                try
+                {
+                    im.UpdateImage(GetIconPath(), true);
+                }   
+                catch(ArgumentNullException)
+                {
+                    _mainWindow.Advice("No se encontró la imagen en los recursos.");
+                }
+            }
+
+            string imagePath = im.GetPath();
+
+            if(File.Exists(imagePath))
+                _mainWindow.GetSongInfoBox().UpdateArtWork(imagePath, _mainWindow.GetWidth()/5); 
+            
         }
+    }
+
+    private string GetIconPath()
+    {
+        string appPath = AppDomain.CurrentDomain.BaseDirectory;
+        return Path.Combine(appPath, "resources", "icon.png");
     }
 
     private void OnSearchRequest(object sender, string searchRequest)
@@ -129,31 +174,40 @@ public class Controller
     private void RechargeSongListView(string queryEntry = "")
     {
         DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
-        double lenght = (double)dbm.GetRolasCount(); 
-
-        _totalPages = (uint)Math.Ceiling(lenght/_limit);
-        _mainWindow.UpdateTotalPages(_totalPages);
-        
-        if(_currentPage > _totalPages)
+        try
         {
-            _currentPage = _totalPages;
-            _mainWindow.UpdatePage(_currentPage);
+            double lenght = (double)dbm.GetRolasCount(); 
+
+            _totalPages = (uint)Math.Ceiling(lenght/_limit);
+            _mainWindow.UpdateTotalPages(_totalPages);
+
+            if(_currentPage > _totalPages)
+            {
+                _currentPage = _totalPages;
+                _mainWindow.UpdatePage(_currentPage);
+            }
+
+            List<int> idList = new List<int>();
+            if(string.IsNullOrEmpty(queryEntry))
+                idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit);
+            else
+                idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit, dbm.QueryByOrder());
+
+            _mainWindow.GetSongListView().Clear();
+
+            foreach(int id in idList)
+            {
+                SimpleSong ss = new SimpleSong(id, dbm);
+                _mainWindow.GetSongListView().AddRow(ss.Id_Rola, ss.Title, ss.Performer, ss.Album);
+            }
         }
-
-        List<int> idList = new List<int>();
-        if(string.IsNullOrEmpty(queryEntry))
-            idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit);
-        else
-            idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit, dbm.QueryByOrder());
-        
-        _mainWindow.GetSongListView().Clear();
-
-        foreach(int id in idList)
+        catch(SQLiteException sqle)
         {
-            SimpleSong ss = new SimpleSong(id, dbm);
-            _mainWindow.GetSongListView().AddRow(ss.Id_Rola, ss.Title, ss.Performer, ss.Album);
-        }
-        
+            if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
+                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo de nuevo");
+            else
+                _mainWindow.Advice(sqle.Message);
+        } 
     }
 
 

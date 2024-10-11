@@ -30,6 +30,7 @@ public class DirectoryDialog : Dialog
 
         pathEntry = new Entry();
         pathEntry.PlaceholderText = "Ingrese un directorio..."; 
+        pathEntry.Activated += OnSaveButtonCliked;
         ContentArea.PackStart(pathEntry, false, false, 2);
         pathEntry.Show();
 

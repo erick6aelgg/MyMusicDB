@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 
+namespace MusicDatabase.miner;
+
 public class DirectoryManager
 {
     private string _appSettingsPath;
@@ -56,4 +58,5 @@ public class DirectoryManager
             writer.WriteLine(newPath);
         }
     }
+
 }
