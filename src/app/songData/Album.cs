@@ -6,14 +6,14 @@ namespace SongData;
 
 public class Album
 {
-    public int IdAlbum { get; set; }
+    public int Id_Album { get; set; }
     public string AlbumPath { get; set; }
     public string Name { get; set; }
     public int Year { get; set; }
 
     public Album()
     {
-        IdAlbum = -1;
+        Id_Album = -1;
         AlbumPath = "";
         Name = "";
         Year = -1;
@@ -21,9 +21,9 @@ public class Album
 
     public Album(int idAlbum, DatabaseManager dbm)
     {
-        IdAlbum = idAlbum;
-        AlbumPath = dbm.GetAlbumPathByIdAlbum(IdAlbum);
-        Name = dbm.GetAlbumNameByIdAlbum(IdAlbum);
-        Year = dbm.GetAlbumYearByIdAlbum(IdAlbum);
+        Id_Album = idAlbum;
+        AlbumPath = dbm.GetAlbumPathByIdAlbum(Id_Album);
+        Name = dbm.GetAlbumNameByIdAlbum(Id_Album);
+        Year = dbm.GetAlbumYearByIdAlbum(Id_Album);
     }
 }

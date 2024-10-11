@@ -5,14 +5,14 @@ namespace SongData.performer;
 
 public abstract class PerformerType
 {
-    protected int IdPerformerType { get; set; }
-    protected string PopularName { get; set; }
-    protected string InitialDate { get; set; }
-    protected string FinalDate { get; set; }
+    public int Id_PerformerType { get; set; }
+    public string PopularName { get; set; }
+    public string InitialDate { get; set; }
+    public string FinalDate { get; set; }
 
     public PerformerType()
     {
-        IdPerformerType = -1;
+        Id_PerformerType = -1;
         PopularName = "";
         InitialDate = "";
         FinalDate = "";
@@ -23,20 +23,18 @@ public abstract class PerformerType
         if (idType == 0)
         {   
             string name = dbm.GetPopularNameByIdPerformer(idPerformer);
-            IdPerformerType = dbm.GetIdPersonByPerformerName(name);
-            PopularName = dbm.GetStageNameByIdPerson(IdPerformerType);
-            InitialDate = dbm.GetBirthDateByIdPerson(IdPerformerType);
-            FinalDate = dbm.GetDeathDateByIdPerson(IdPerformerType);
+            Id_PerformerType = dbm.GetIdPersonByPerformerName(name);
+            PopularName = dbm.GetStageNameByIdPerson(Id_PerformerType);
+            InitialDate = dbm.GetBirthDateByIdPerson(Id_PerformerType);
+            FinalDate = dbm.GetDeathDateByIdPerson(Id_PerformerType);
         }
         else
         {
-            IdPerformerType = dbm.GetIdGroupByPerformerName(dbm.GetPopularNameByIdPerformer(idPerformer));
-            PopularName = dbm.GetGroupNameByIdGroup(IdPerformerType);
-            InitialDate = dbm.GetStartDateByIdGroup(IdPerformerType);
-            FinalDate = dbm.GetEndDateByIdGroup(IdPerformerType);
+            Id_PerformerType = dbm.GetIdGroupByPerformerName(dbm.GetPopularNameByIdPerformer(idPerformer));
+            PopularName = dbm.GetGroupNameByIdGroup(Id_PerformerType);
+            InitialDate = dbm.GetStartDateByIdGroup(Id_PerformerType);
+            FinalDate = dbm.GetEndDateByIdGroup(Id_PerformerType);
         }
     }
-
-    public abstract int GetSpecialId();
 
 }

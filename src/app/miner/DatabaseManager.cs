@@ -3,6 +3,8 @@ using System.IO; //Entrada y salida de archivos
 using System.Text;
 using System.Data.SQLite; //Para manejar la base de datos.
 using System.Collections.Generic;
+using SongData.performer;
+using SongData;
 
 
 namespace MusicDatabase.miner;
@@ -154,7 +156,7 @@ public class DatabaseManager{
             connection.Open();
             
             query = query + " LIMIT @limit OFFSET @offset;";
-            using(var command = new SQLiteCommand(query, connection))
+            using(SQLiteCommand command = new SQLiteCommand(query, connection))
             {
                 command.Parameters.AddWithValue("@limit", limit);
                 command.Parameters.AddWithValue("@offset", offset);
@@ -275,7 +277,7 @@ public class DatabaseManager{
         return resultId;
     }
 
-/// ------------------------------ Song  ------------------------------ ///
+    /// ------------------------------ Song  ------------------------------ ///
 
     public void AddSong(string performer, string album, string path, string title, int track, int year, string genre)
     {
@@ -331,6 +333,227 @@ public class DatabaseManager{
                 connection.Close();
             }
         }
+    }
+
+    /// ------------------------------ Song Data By ID  ------------------------------ ///
+
+    private Person GetPersonByPerformerName(string name)
+    {
+        Person person = new Person();
+
+        using (var connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+
+             string query = @"
+                SELECT 
+                    p.id_person,
+                    p.stage_name,
+                    p.real_name,
+                    p.birth_date,
+                    p.death_date
+                FROM 
+                    persons p
+                WHERE 
+                    p.stage_name = @stage_name;";
+
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@stage_name", name);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        person.Id_PerformerType = reader.GetInt32(0);
+                        person.PopularName = reader.GetString(1);
+                        person.RealName = reader.GetString(2);
+                        person.InitialDate = reader.IsDBNull(3) ? "" : reader.GetString(3);
+                        person.FinalDate = reader.IsDBNull(4) ? "" : reader.GetString(4);
+                    }
+                }
+            }
+        }
+
+        return person;
+    }
+
+    private Group GetGroupByPerformerName(string name)
+    {
+        Group group = new Group();
+
+        using (var connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+
+            string query = @"
+                SELECT 
+                    g.id_group,
+                    g.name,
+                    g.start_date,
+                    g.end_date
+                FROM 
+                    groups g
+                WHERE 
+                    g.name = @name;";
+
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@name", name);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        group.Id_PerformerType = reader.GetInt32(0);
+                        group.PopularName = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        group.InitialDate = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                        group.FinalDate = reader.IsDBNull(3) ? "" : reader.GetString(3);
+                    }
+                }
+            }
+        }
+        group.Members = GetPersonNamesByIdGroup(group.Id_PerformerType);
+        return group;
+    }
+
+    private Performer GetPerformerByIdRola(int id_rola)
+    {
+        Performer performer = new Performer();
+
+        using (var connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+
+            string query = @"
+                SELECT 
+                    p.id_performer,
+                    p.id_type,
+                    p.name
+                FROM 
+                    rolas r
+                JOIN 
+                    performers p ON r.id_performer = p.id_performer
+                WHERE 
+                    r.id_rola = @id_rola;";
+
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@id_rola", id_rola);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        performer.Id_Performer = reader.GetInt32(0);
+                        performer.Id_Type = reader.GetInt32(1);
+                        performer.Name = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                    }
+                }
+            }
+        }
+
+
+        if(performer.Id_Type == 0)
+            performer.PerformerType = GetPersonByPerformerName(performer.Name);
+        else
+            performer.PerformerType = GetGroupByPerformerName(performer.Name);
+        return performer;
+    }
+
+    private Album GetAlbumByIdRola(int id_rola)
+    {
+        Album album = new Album();
+
+        using (var connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+
+            string query = @"
+                SELECT 
+                    a.id_album,
+                    a.path,
+                    a.name,
+                    a.year
+                FROM 
+                    rolas r
+                JOIN 
+                    albums a ON r.id_album = a.id_album
+                WHERE 
+                    r.id_rola = @id_rola;";
+
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@id_rola", id_rola);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        album.Id_Album = reader.GetInt32(0);
+                        album.Name = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        album.AlbumPath = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                        album.Year = reader.GetInt32(3);
+                    }
+                }
+            }
+        }
+
+        return album;
+    }
+
+    public Song GetSongByIdRola(int id_rola)
+    {
+
+        Song songById = new Song();
+
+        songById.Performer = GetPerformerByIdRola(id_rola);
+
+        songById.Album = GetAlbumByIdRola(id_rola); 
+
+        using (var connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+
+            string query = @"
+                SELECT 
+                    r.id_rola,
+                    r.title,
+                    r.path,
+                    r.track,
+                    r.year,
+                    r.genre
+                FROM 
+                    rolas r
+                JOIN 
+                    albums a ON r.id_album = a.id_album
+                JOIN 
+                    performers p ON r.id_performer = p.id_performer
+                JOIN 
+                    types t ON p.id_type = t.id_type
+                WHERE 
+                    r.id_rola = @id_rola;";
+
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@id_rola", id_rola);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        songById.Id_Rola = reader.GetInt32(0);
+                        songById.Title = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        songById.SongPath = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                        songById.Track = reader.GetInt32(3);
+                        songById.Year = reader.GetInt32(4);
+                        songById.Genre = reader.IsDBNull(5) ? "" : reader.GetString(5);
+                    }
+                }
+            }
+        }
+
+        return songById;
     }
 
     private int GetSongID(string path)

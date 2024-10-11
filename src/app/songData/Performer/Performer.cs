@@ -5,33 +5,33 @@ namespace SongData.performer;
 
 public class Performer
 {
-    public int IdPerformer { get; set; }
-    public int IdType { get; set; }
+    public int Id_Performer { get; set; }
+    public int Id_Type { get; set; }
     public string Name { get; set; }
     public PerformerType PerformerType { get; set; }
 
     public Performer()
     {
-        IdPerformer = -1;
-        IdType = 3;
+        Id_Performer = -1;
+        Id_Type = 3;
         Name = "";
         PerformerType = null;
     }
 
     public Performer(int idPerformer, DatabaseManager dbm)
     {
-        IdPerformer = idPerformer;
-        IdType = dbm.GetIdTypeByIdPerformer(idPerformer);
+        Id_Performer = idPerformer;
+        Id_Type = dbm.GetIdTypeByIdPerformer(idPerformer);
         
-        if (IdType == 0)
+        if (Id_Type == 0)
         {
-            PerformerType = new Person(IdType, IdPerformer, dbm);
-            Name = dbm.GetStageNameByIdPerson(PerformerType.GetSpecialId());
+            PerformerType = new Person(Id_Type, Id_Performer, dbm);
+            Name = dbm.GetStageNameByIdPerson(PerformerType.Id_PerformerType);
         }
         else
         {
-            PerformerType = new Group(IdType, IdPerformer, dbm);
-            Name = dbm.GetGroupNameByIdGroup(PerformerType.GetSpecialId());
+            PerformerType = new Group(Id_Type, Id_Performer, dbm);
+            Name = dbm.GetGroupNameByIdGroup(PerformerType.Id_PerformerType);
         }
     }
 }

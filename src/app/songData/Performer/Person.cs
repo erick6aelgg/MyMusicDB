@@ -6,7 +6,6 @@ namespace SongData.performer;
 
 public class Person : PerformerType
 {
-    public int IdPerson { get; set; }
     public string RealName { get; set; }
     public List<string> Groups { get; set; }
 
@@ -18,14 +17,7 @@ public class Person : PerformerType
 
     public Person(int idType, int idPerformer, DatabaseManager dbm) : base(idType, idPerformer, dbm)
     {
-        IdPerson = dbm.GetIdPersonByPerformerName(dbm.GetPopularNameByIdPerformer(idPerformer));
-        RealName = dbm.GetRealNameByIdPerson(IdPerson);
-        Groups = dbm.GetGroupNamesByIdPerson(IdPerson);
-    }
-
-
-    public override int GetSpecialId()
-    {
-        return IdPerson;
+        RealName = dbm.GetRealNameByIdPerson(Id_PerformerType);
+        Groups = dbm.GetGroupNamesByIdPerson(Id_PerformerType);
     }
 }

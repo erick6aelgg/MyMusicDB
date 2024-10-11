@@ -21,6 +21,8 @@ public class Controller
     private uint _limit;
     private uint _totalPages;
 
+    bool filter;
+
     public Controller()
     {
         _mainWindow = new MainWindow();
@@ -117,37 +119,46 @@ public class Controller
 
     private void OnRowActivatedEvent(object sender, RowActivatedArgs args)
     {
-        TreeIter iter;
-        TreeView tv = _mainWindow.GetSongListView().GetTreeView();
-        ImageManager im = new ImageManager(_directoryManager.GetAppSettingsPath());
+        try{
+            TreeIter iter;
+            TreeView tv = _mainWindow.GetSongListView().GetTreeView();
+            ImageManager im = new ImageManager(_directoryManager.GetAppSettingsPath());
 
-        if(tv.Model.GetIter(out iter, args.Path))
-        {
-            int id = (int)tv.Model.GetValue(iter, 0);
-            _currentSong = new Song(id, new DatabaseManager(_directoryManager.GetAppSettingsPath()));
-            _currentPerformer = _currentSong.Performer;
-            
-            try
+            if(tv.Model.GetIter(out iter, args.Path))
             {
-                im.UpdateImage(_currentSong.SongPath);
-            }
-            catch(ArgumentNullException)
-            {
+                int id = (int)tv.Model.GetValue(iter, 0);
+                _currentSong = new DatabaseManager(_directoryManager.GetAppSettingsPath()).GetSongByIdRola(id);
+                _currentPerformer = _currentSong.Performer;
+
                 try
                 {
-                    im.UpdateImage(GetIconPath(), true);
-                }   
+                    im.UpdateImage(_currentSong.SongPath);
+                }
                 catch(ArgumentNullException)
                 {
-                    _mainWindow.Advice("No se encontró la imagen en los recursos.");
+                    try
+                    {
+                        im.UpdateImage(GetIconPath(), true);
+                    }   
+                    catch(ArgumentNullException)
+                    {
+                        _mainWindow.Advice("No se encontró la imagen en los recursos.");
+                    }
                 }
+
+                string imagePath = im.GetPath();
+
+                if(File.Exists(imagePath))
+                    _mainWindow.GetSongInfoBox().UpdateArtWork(imagePath, _mainWindow.GetWidth()/5); 
+
             }
-
-            string imagePath = im.GetPath();
-
-            if(File.Exists(imagePath))
-                _mainWindow.GetSongInfoBox().UpdateArtWork(imagePath, _mainWindow.GetWidth()/5); 
-            
+        }
+        catch(SQLiteException sqle)
+        {
+            if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
+                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo más tarde.");
+            else
+                _mainWindow.Advice(sqle.Message);
         }
     }
 
@@ -160,8 +171,13 @@ public class Controller
     private void OnSearchRequest(object sender, string searchRequest)
     {
         if(string.IsNullOrEmpty(searchRequest))
+        {
+            filter = false;
             RechargeSongListView();
-        else{
+        }
+        else
+        {
+            filter = true;
             RechargeSongListView(searchRequest);
         }
     }
@@ -188,11 +204,11 @@ public class Controller
             }
 
             List<int> idList = new List<int>();
-            if(string.IsNullOrEmpty(queryEntry))
+            if(!filter)
                 idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit);
             else
                 idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit, dbm.QueryByOrder());
-
+            
             _mainWindow.GetSongListView().Clear();
 
             foreach(int id in idList)
@@ -204,10 +220,14 @@ public class Controller
         catch(SQLiteException sqle)
         {
             if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
-                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo de nuevo");
+                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo más tarde");
             else
                 _mainWindow.Advice(sqle.Message);
-        } 
+        }
+        catch(Exception e)
+        {
+            Console.WriteLine(e.Message);
+        }
     }
 
 
