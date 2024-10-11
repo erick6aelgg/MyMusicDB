@@ -16,7 +16,6 @@ public class Controller
     private MainWindow _mainWindow;
     private DirectoryManager _directoryManager;
     private Song _currentSong;
-    private Performer _currentPerformer;
     private uint _currentPage;
     private uint _limit;
     private uint _totalPages;
@@ -48,10 +47,18 @@ public class Controller
         _mainWindow.SearchPageKeyPress += OnSearchPage;
         _mainWindow.PreviousPageClicked += OnPreviousPage;
         _mainWindow.GetSongListView().RowActivatedEvent += OnRowActivatedEvent;
-        _mainWindow.GetSongDataBox().entryChanged1 += OnEntryChanged1;
-        _mainWindow.GetSongDataBox().entryChanged2 += OnEntryChanged2;
-        _mainWindow.GetSongDataBox().entryChanged3 += OnEntryChanged3;
-        _mainWindow.GetSongDataBox().entryChanged4 += OnEntryChanged4;
+
+        _mainWindow.GetSongDataBox().entryChanged1 += OnEntryChanged1Song;
+        _mainWindow.GetSongDataBox().entryChanged2 += OnEntryChanged2Song;
+        _mainWindow.GetSongDataBox().entryChanged3 += OnEntryChanged3Song;
+        _mainWindow.GetSongDataBox().entryChanged4 += OnEntryChanged4Song;
+        _mainWindow.GetSongDataBox().buttonPress += OnButtonSongData;
+
+        _mainWindow.GetPerformerDataBox().entryChanged1 += OnEntryChanged1Performer;
+        _mainWindow.GetPerformerDataBox().entryChanged2 += OnEntryChanged2Performer;
+        _mainWindow.GetPerformerDataBox().entryChanged3 += OnEntryChanged3Performer;
+        _mainWindow.GetPerformerDataBox().entryChanged4 += OnEntryChanged4Performer;
+        _mainWindow.GetSongDataBox().buttonPress += OnButtonPerformerData;
 
     }
 
@@ -132,7 +139,6 @@ public class Controller
             {
                 int id = (int)tv.Model.GetValue(iter, 0);
                 _currentSong = new DatabaseManager(_directoryManager.GetAppSettingsPath()).GetSongByIdRola(id);
-                _currentPerformer = _currentSong.Performer;
 
                 try
                 {
@@ -178,17 +184,26 @@ public class Controller
         _mainWindow.GetSongDataBox().UpdateEntry2($"{_currentSong.Year}");
         _mainWindow.GetSongDataBox().UpdateEntry3(_currentSong.Genre);
         _mainWindow.GetSongDataBox().UpdateEntry4($"{_currentSong.Track}");
-        _mainWindow.GetSongDataBox().UpdateAlbumButton(_currentSong.Album.Name);
+        _mainWindow.GetSongDataBox().UpdateButton(_currentSong.Album.Name);
     }
 
-    private void OnEntryChanged1(object sender, string title)
+    private void OnEntryChanged1Song(object sender, string title)
     {
+        if(string.IsNullOrEmpty(title))
+        {
+            _mainWindow.Advice("No puedes ingresar un espacio en blanco");
+            return;
+        }
         try
         {
             Mp3Labels.SetTitle(_currentSong.SongPath, title);
             DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
             dbm.SetNewTitleByIdRola(_currentSong.Id_Rola, title);
             _currentSong.Title = title;
+        }
+        catch(NullReferenceException)
+        {
+            _mainWindow.Advice("No se seleccionó una canción");
         }
         catch(SQLiteException sqle)
         {
@@ -203,8 +218,13 @@ public class Controller
         }
     }
 
-    private void OnEntryChanged2(object sender, string year)
+    private void OnEntryChanged2Song(object sender, string year)
     {
+        if(string.IsNullOrEmpty(year))
+        {
+            _mainWindow.Advice("No puedes ingresar un espacio en blanco");
+            return;
+        }
         try
         {
             int y = int.Parse(year);
@@ -224,6 +244,10 @@ public class Controller
         {
             _mainWindow.Advice("Ingrese un número para especificar el año");
         }
+        catch(NullReferenceException)
+        {
+            _mainWindow.Advice("No se seleccionó una canción");
+        }
         catch(SQLiteException sqle)
         {
             if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
@@ -241,9 +265,13 @@ public class Controller
         }
     }
 
-    private void OnEntryChanged3(object sender, string genre)
+    private void OnEntryChanged3Song(object sender, string genre)
     {
-        
+        if(string.IsNullOrEmpty(genre))
+        {
+            _mainWindow.Advice("No puedes ingresar un espacio en blanco");
+            return;
+        }
         try
         {
             Mp3Labels.SetGenre(_currentSong.SongPath, genre);
@@ -251,6 +279,10 @@ public class Controller
             DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
             dbm.SetNewGenreByIdRola(_currentSong.Id_Rola, genre);
             _currentSong.Genre = genre;
+        }
+        catch(NullReferenceException)
+        {
+            _mainWindow.Advice("No se seleccionó una canción");
         }
         catch(FileNotFoundException)
         {
@@ -265,8 +297,13 @@ public class Controller
         }
     }
 
-    private void OnEntryChanged4(object sender, string track)
+    private void OnEntryChanged4Song(object sender, string track)
     {
+        if(string.IsNullOrEmpty(track))
+        {
+            _mainWindow.Advice("No puedes ingresar un espacio en blanco");
+            return;
+        }
         try
         {
             int t = int.Parse(track);
@@ -280,11 +317,15 @@ public class Controller
                 _currentSong.Track = t;
             }
             else
-                _mainWindow.Advice("Ingrese un año válido");
+                _mainWindow.Advice("Ingrese un track válido");
         }
         catch(FormatException)
         {
-            _mainWindow.Advice("Ingrese un número para especificar el año");
+            _mainWindow.Advice("Ingrese un número para especificar el track");
+        }
+        catch(NullReferenceException)
+        {
+            _mainWindow.Advice("No se seleccionó una canción");
         }
         catch(SQLiteException sqle)
         {
@@ -301,6 +342,120 @@ public class Controller
         {
             _mainWindow.Advice("Ingrese un número válido");
         }
+    }
+
+    private void OnButtonSongData (object sender, EventArgs e) 
+    {
+        AlbumDialog ad = new AlbumDialog(_mainWindow);
+
+        UpdateAlbumDialog(ad);
+        
+        ad.NameChanged += OnAlbumNameChanged;
+        ad.YearChanged += OnAlbumYearChanged;
+
+    }
+
+    private void UpdateAlbumDialog(AlbumDialog ad)
+    {
+        ad.UpdateNameEntry(_currentSong != null && _currentSong.Album != null ? _currentSong.Album.Name : "" );
+        ad.UpdateYearEntry(_currentSong != null && _currentSong.Album != null ? $"{_currentSong.Album.Year}"  : "");
+    }
+
+    private void OnAlbumNameChanged(object sender, string name)
+    {
+        if(string.IsNullOrEmpty(name))
+        {
+            _mainWindow.Advice("No puedes ingresar un espacio en blanco");
+            return;
+        }
+        try
+        {
+            Mp3Labels.SetAlbum(_currentSong.SongPath, name);
+            DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
+            dbm.SetNewAlbumNameByIdAlbum(_currentSong.Album.Id_Album, name);
+            _currentSong.Album.Name = name;
+        }
+        catch(NullReferenceException)
+        {
+            _mainWindow.Advice("No se seleccionó una canción");
+        }
+        catch(SQLiteException sqle)
+        {
+            if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
+                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo más tarde.");
+            else
+                _mainWindow.Advice(sqle.Message);
+        }
+        catch(FileNotFoundException)
+        {
+            _mainWindow.Advice("No se encontró el archivo");
+        }
+    }
+
+    private void OnAlbumYearChanged(object sender, string year)
+    {
+        if(string.IsNullOrEmpty(year))
+        {
+            _mainWindow.Advice("No puedes ingresar un espacio en blanco");
+            return;
+        }
+        try
+        {
+            int y = int.Parse(year);
+            if(y <= DateTime.Now.Year)
+            {
+                DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
+                dbm.SetNewAlbumYearByIdAlbum(_currentSong.Album.Id_Album, y);
+
+                _currentSong.Album.Year = y;
+            }
+            else
+                _mainWindow.Advice("Ingrese un año válido");
+        }
+        catch(FormatException)
+        {
+            _mainWindow.Advice("Ingrese un número para especificar el año");
+        }
+        catch(NullReferenceException)
+        {
+            _mainWindow.Advice("No se seleccionó una canción");
+        }
+        catch(SQLiteException sqle)
+        {
+            if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
+                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo más tarde.");
+            else
+                _mainWindow.Advice(sqle.Message);
+        }
+        catch(OverflowException)
+        {
+            _mainWindow.Advice("Ingrese un número válido");
+        }
+    }
+
+    private void OnEntryChanged1Performer(object sender, string name)
+    {
+
+    }
+
+    private void OnEntryChanged2Performer(object sender, string name)
+    {
+        
+    }
+
+    private void OnEntryChanged3Performer(object sender, string name)
+    {
+        
+    }
+
+    private void OnEntryChanged4Performer(object sender, string name)
+    {
+        
+    }
+
+    private void OnButtonPerformerData (object sender, EventArgs e) 
+    {
+        
     }
 
     private void OnSearchRequest(object sender, string searchRequest)

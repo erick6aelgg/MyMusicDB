@@ -8,7 +8,7 @@ namespace MusicDatabase.ui;
 
 public class SongInfoBox : Box
 {
-    private SongDataBox songDataBox;
+    private DataBox songDataBox;
     private SongPlayBox songPlayBox;
 
     private Image _image;
@@ -31,7 +31,7 @@ public class SongInfoBox : Box
         
         PackStart(_image, true, true, 5);
 
-        songDataBox = new SongDataBox();
+        songDataBox = new DataBox("TÍtulo: ", "Año: ", "Género: ", "Track: ", "Editar Álbum", "Álbum: ");
         songDataBox.Halign = Align.Center;
         PackStart(songDataBox, true, true, 5);
 
@@ -39,7 +39,7 @@ public class SongInfoBox : Box
         PackStart(songPlayBox, false, true, 5);
     }
 
-    public SongDataBox GetSongDataBox()
+    public DataBox GetSongDataBox()
     {
         return songDataBox;
     }

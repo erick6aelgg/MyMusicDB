@@ -6,7 +6,6 @@ namespace SongData.performer;
 
 public class Group : PerformerType
 {
-    public int Id_Group { get; set; }
     public List<string> Members { get; set; }
 
     public Group() : base()
@@ -16,6 +15,6 @@ public class Group : PerformerType
 
     public Group(int idType, int idPerformer, DatabaseManager dbm) : base(idType, idPerformer, dbm)
     {
-        Members = dbm.GetPersonNamesByIdGroup(Id_Group);
+        Members = dbm.GetPersonNamesByIdGroup(Id_PerformerType);
     }
 }

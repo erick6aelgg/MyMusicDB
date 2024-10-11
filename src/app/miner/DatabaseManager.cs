@@ -905,7 +905,7 @@ public class DatabaseManager{
 
     /// ---------------------------------------- Edit ---------------------------------------- ///
 
-    private void EditFromTableStringById(int id_rola, string newValue, string updateType, string table) 
+    private void EditFromTableStringByIdRola(int id_rola, string newValue, string updateType, string table) 
     {
         using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
         {
@@ -922,13 +922,12 @@ public class DatabaseManager{
         }
     }
 
-    private void EditFromTableIntById(int id_rola, int newValue, string updateType, string table) 
+    private void EditFromTableIntByIdRola(int id_rola, int newValue, string updateType, string table) 
     {
         using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
         {
             connection.Open();
-            string query = $"UPDATE {table} SET {updateType} = @new_value WHERE id_rola = @id_rola;";
-
+            string query = $"UPDATE {table} SET {updateType} = @new_value WHERE id_rola = @id;";
             using (SQLiteCommand command = new SQLiteCommand(query, connection))
             {
                 command.Parameters.AddWithValue($"@id_rola", id_rola);
@@ -942,22 +941,65 @@ public class DatabaseManager{
 
     public void SetNewTitleByIdRola(int id_rola, string title)
     {
-        EditFromTableStringById(id_rola, title, "title", "rolas");
+        EditFromTableStringByIdRola(id_rola, title, "title", "rolas");
     }
 
     public void SetNewYearByIdRola(int id_rola, int year)
     {
-        EditFromTableIntById(id_rola, year, "year", "rolas");
+        EditFromTableIntByIdRola(id_rola, year, "year", "rolas");
     }
 
     public void SetNewGenreByIdRola(int id_rola, string genre)
     {
-        EditFromTableStringById(id_rola, genre, "genre", "rolas");
+        EditFromTableStringByIdRola(id_rola, genre, "genre", "rolas");
     }
 
     public void SetNewTrackByIdRola(int id_rola, int track)
     {
-        EditFromTableIntById(id_rola, track, "track", "rolas");
+        EditFromTableIntByIdRola(id_rola, track, "track", "rolas");
+    }
+
+    private void EditFromTableStringByIdAlbum(int id_album, string newValue, string updateType, string table) 
+    {
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string query = $"UPDATE {table} SET {updateType} = @new_value WHERE id_album = @id_album;";
+
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue($"@id_album", id_album);
+                command.Parameters.AddWithValue($"@new_value", newValue);
+                var result = command.ExecuteNonQuery();
+            }
+            connection.Close();
+        }
+    }
+
+    private void EditFromTableIntByIdAlbum(int id_album, int newValue, string updateType, string table) 
+    {
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string query = $"UPDATE {table} SET {updateType} = @new_value WHERE id_album = @id_album;";
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue($"@id_album", id_album);
+                command.Parameters.AddWithValue($"@new_value", newValue);
+                var result = command.ExecuteNonQuery();
+            }
+            connection.Close();
+        }
+    }
+
+    public void SetNewAlbumNameByIdAlbum(int id_album, string name)
+    {
+        EditFromTableStringByIdAlbum(id_album, name, "name", "albums");
+    }
+
+    public void SetNewAlbumYearByIdAlbum(int id_album, int year)
+    {
+        EditFromTableIntByIdAlbum(id_album, year, "year", "albums");
     }
 
 }

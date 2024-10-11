@@ -9,6 +9,7 @@ public class DirectoryDialog : Dialog
 
     private Label pathLabel;
     private Entry pathEntry;
+
     public event EventHandler<string> ChangeDirectoryRequestClicked;
 
     public DirectoryDialog(Window parent, string currentPath) : base ("Seleccionar directorio", parent, DialogFlags.Modal)
@@ -28,7 +29,7 @@ public class DirectoryDialog : Dialog
         ContentArea.PackStart(dialogLabel, false, true, 2);
         dialogLabel.Show();
 
-        pathEntry = new Entry();
+        pathEntry = new Entry(currentPath);
         pathEntry.PlaceholderText = "Ingrese un directorio..."; 
         pathEntry.Activated += OnSaveButtonCliked;
         ContentArea.PackStart(pathEntry, false, false, 2);

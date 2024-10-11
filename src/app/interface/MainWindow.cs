@@ -7,7 +7,9 @@ namespace MusicDatabase.ui;
 public class MainWindow : Window
 {
     private Box mainBox;
+    private Dialog adviceDialog;
     private SongInfoBox songInfoBox;
+    private PerformerInfoBox performerInfoBox;
 
     private CssProvider cssProvider;
     private SongListView songListView;
@@ -25,7 +27,10 @@ public class MainWindow : Window
 
     public SongInfoBox GetSongInfoBox(){ return songInfoBox; }
     public SongListView GetSongListView(){ return songListView; }
-    public SongDataBox GetSongDataBox() { return GetSongInfoBox().GetSongDataBox(); }
+    public PerformerInfoBox GetPerformerInfoBox(){ return performerInfoBox; }
+
+    public DataBox GetSongDataBox() { return GetSongInfoBox().GetSongDataBox(); }
+    public DataBox GetPerformerDataBox() { return GetPerformerInfoBox().GetPerformerDataBox(); }
     
     public MainWindow() : base("Mus1c_Dat4base")
     {
@@ -33,6 +38,7 @@ public class MainWindow : Window
         SetPosition(WindowPosition.Center);
 
         songInfoBox = new SongInfoBox();
+        performerInfoBox = new PerformerInfoBox();
         ChargeColors();
         MainBoxSetup();
         Add(mainBox);
@@ -71,23 +77,29 @@ public class MainWindow : Window
 
     /// ------------------------- Advice ------------------------- ///
 
-    public void Advice(string message, string advice = "Aviso")
+    public void Advice(string message, string advice = "Aviso" )
     {
-        Dialog adviceDialog = new Dialog(advice, null, DialogFlags.Modal);
-        adviceDialog.SetSizeRequest(150, 100);
-
-        Label dialogLabel = new Label(message);
-        adviceDialog.ContentArea.PackStart(dialogLabel, true, false, 1);
-        dialogLabel.Show();
-        adviceDialog.AddButton("Salir", ResponseType.Close);
-
-        adviceDialog.Response += (o, args) =>
+        if(adviceDialog == null || !adviceDialog.IsVisible)
         {
-            adviceDialog.Hide();
-            adviceDialog.Dispose();
-        };
+            adviceDialog = new Dialog(advice, null, DialogFlags.Modal);
+            adviceDialog.AddButton("Salir", ResponseType.Close);
 
-        adviceDialog.ShowAll();
+            adviceDialog.Response += (o, args) =>
+            {
+                adviceDialog.Hide();
+                adviceDialog.Dispose();
+                adviceDialog = null;
+            };
+            
+            adviceDialog.SetSizeRequest(150, 100);
+
+            Label dialogLabel = new Label(message);
+            adviceDialog.ContentArea.PackStart(dialogLabel, true, false, 1);
+            dialogLabel.Show();
+            adviceDialog.ShowAll();
+        }
+            
+        
     }
 
     /// ------------------------- Boxes ------------------------- ///
@@ -112,10 +124,7 @@ public class MainWindow : Window
         minerButton.Clicked += OnMineDirectoryClicked;
         leftBox.PackStart(minerButton, false , false, 0);
         
-
-        Label text = new Label("Aquí va info del artista");
-        leftBox.PackStart(text, true, false, 2);
-        text.Selectable = true;
+        leftBox.PackStart(performerInfoBox, true, true, 0);
     
 
         mainBox.PackStart(leftBox, true, true, 3);

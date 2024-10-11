@@ -19,7 +19,7 @@ public class SongListView : ScrolledWindow
         _listStore = new ListStore(typeof(int), typeof(string), typeof(string), typeof(string));
         _treeView = new TreeView();
 
-        TreeViewColumn pathColumn = new TreeViewColumn("Path", new CellRendererText(), "text", 0);
+        TreeViewColumn idColumn = new TreeViewColumn("Id", new CellRendererText(), "text", 0);
 
         TreeViewColumn titleColumn = new TreeViewColumn("Título", new CellRendererText(), "text", 1);
         titleColumn.Resizable = true;
