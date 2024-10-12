@@ -37,4 +37,6 @@ public abstract class PerformerType
         }
     }
 
+    public abstract string GetSpecialName();
+
 }

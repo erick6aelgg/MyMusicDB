@@ -1002,4 +1002,26 @@ public class DatabaseManager{
         EditFromTableIntByIdAlbum(id_album, year, "year", "albums");
     }
 
+    private void EditFromTableStringByIdPerformer(int id_performer, string newValue, string updateType, string table) 
+    {
+        using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
+        {
+            connection.Open();
+            string query = $"UPDATE {table} SET {updateType} = @new_value WHERE id_performer = @id_performer;";
+
+            using (SQLiteCommand command = new SQLiteCommand(query, connection))
+            {
+                command.Parameters.AddWithValue($"@id_performer", id_performer);
+                command.Parameters.AddWithValue($"@new_value", newValue);
+                var result = command.ExecuteNonQuery();
+            }
+            connection.Close();
+        }
+    }
+
+    public void SetNewNameByIdPerformer(int id_performer, string name)
+    {
+        EditFromTableStringByIdPerformer(id_performer, name, "name", "performers");
+    }
+
 }

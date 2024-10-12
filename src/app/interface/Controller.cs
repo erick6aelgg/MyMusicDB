@@ -24,20 +24,22 @@ public class Controller
 
     public Controller()
     {
-        _mainWindow = new MainWindow();
-        try
-        {
-            _mainWindow.GetSongInfoBox().UpdateArtWork(GetIconPath(), _mainWindow.GetWidth()/5);
-        }catch(FileNotFoundException)
-        {
-            _mainWindow.Advice("No se encontró la imagen en los recursos.");
-        }
-
         _directoryManager = new DirectoryManager();
 
         _currentPage = 1;
         _limit = 30;
         _totalPages = 1;
+
+        _mainWindow = new MainWindow();
+        try
+        {
+            _mainWindow.GetSongInfoBox().UpdateArtWork(ImageManager.ImageToBytes(GetIconPath()), _mainWindow.GetWidth()/5);
+        }catch(FileNotFoundException)
+        {
+            _mainWindow.Advice("No se encontró la imagen en los recursos.");
+        }
+
+        
 
         _mainWindow.ChangeDirectoryClicked += OnChangeDirectory;
         _mainWindow.MineDirectoryClicked += OnMineDirectory;
@@ -58,7 +60,7 @@ public class Controller
         _mainWindow.GetPerformerDataBox().entryChanged2 += OnEntryChanged2Performer;
         _mainWindow.GetPerformerDataBox().entryChanged3 += OnEntryChanged3Performer;
         _mainWindow.GetPerformerDataBox().entryChanged4 += OnEntryChanged4Performer;
-        _mainWindow.GetSongDataBox().buttonPress += OnButtonPerformerData;
+        _mainWindow.GetPerformerDataBox().buttonPress += OnButtonPerformerData;
 
     }
 
@@ -133,35 +135,22 @@ public class Controller
         try{
             TreeIter iter;
             TreeView tv = _mainWindow.GetSongListView().GetTreeView();
-            ImageManager im = new ImageManager(_directoryManager.GetAppSettingsPath());
 
             if(tv.Model.GetIter(out iter, args.Path))
             {
                 int id = (int)tv.Model.GetValue(iter, 0);
                 _currentSong = new DatabaseManager(_directoryManager.GetAppSettingsPath()).GetSongByIdRola(id);
 
-                try
+                if(File.Exists(_currentSong.SongPath))
                 {
-                    im.UpdateImage(_currentSong.SongPath);
-                }
-                catch(ArgumentNullException)
-                {
-                    try
-                    {
-                        im.UpdateImage(GetIconPath(), true);
-                    }   
-                    catch(ArgumentNullException)
-                    {
-                        _mainWindow.Advice("No se encontró la imagen en los recursos.");
-                    }
-                }
+                    byte[] imageBytes = ImageManager.GetArkWorkBytes(_currentSong.SongPath);
+                    if(imageBytes != null)
+                        _mainWindow.GetSongInfoBox().UpdateArtWork(imageBytes, _mainWindow.GetWidth()/5); 
 
-                string imagePath = im.GetPath();
-
-                if(File.Exists(imagePath))
-                    _mainWindow.GetSongInfoBox().UpdateArtWork(imagePath, _mainWindow.GetWidth()/5); 
+                }
             }
             UpdateSongDataEntry();
+            UpdatePerformerDataEntry();
         }
         catch(SQLiteException sqle)
         {
@@ -185,6 +174,18 @@ public class Controller
         _mainWindow.GetSongDataBox().UpdateEntry3(_currentSong.Genre);
         _mainWindow.GetSongDataBox().UpdateEntry4($"{_currentSong.Track}");
         _mainWindow.GetSongDataBox().UpdateButton(_currentSong.Album.Name);
+    }
+
+    private void UpdatePerformerDataEntry()
+    {
+        _mainWindow.GetPerformerDataBox().UpdateEntry1(_currentSong.Performer.PerformerType.PopularName);
+        _mainWindow.GetPerformerDataBox().UpdateEntry2(_currentSong.Performer.PerformerType.GetSpecialName());
+        _mainWindow.GetPerformerDataBox().UpdateEntry3(_currentSong.Performer.PerformerType.InitialDate);
+        _mainWindow.GetPerformerDataBox().UpdateEntry4(_currentSong.Performer.PerformerType.FinalDate);
+        if(_currentSong.Performer.PerformerType is Person)
+            _mainWindow.GetPerformerDataBox().UpdateButton("Persona");
+        else
+            _mainWindow.GetPerformerDataBox().UpdateButton("Grupo");
     }
 
     private void OnEntryChanged1Song(object sender, string title)
@@ -346,13 +347,12 @@ public class Controller
 
     private void OnButtonSongData (object sender, EventArgs e) 
     {
-        AlbumDialog ad = new AlbumDialog(_mainWindow);
+        AlbumDialog ad = new AlbumDialog(null);
 
         UpdateAlbumDialog(ad);
         
         ad.NameChanged += OnAlbumNameChanged;
         ad.YearChanged += OnAlbumYearChanged;
-
     }
 
     private void UpdateAlbumDialog(AlbumDialog ad)
@@ -435,7 +435,33 @@ public class Controller
 
     private void OnEntryChanged1Performer(object sender, string name)
     {
-
+        if(string.IsNullOrEmpty(name))
+        {
+            _mainWindow.Advice("No puedes ingresar un espacio en blanco");
+            return;
+        }
+        try
+        {
+            Mp3Labels.SetPerformer(_currentSong.SongPath, name);
+            DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
+            dbm.SetNewNameByIdPerformer(_currentSong.Performer.Id_Performer, name);
+            _currentSong.Performer.Name = name;
+        }
+        catch(NullReferenceException)
+        {
+            _mainWindow.Advice("No se seleccionó una canción");
+        }
+        catch(SQLiteException sqle)
+        {
+            if(sqle.ErrorCode == (int)SQLiteErrorCode.Busy)
+                _mainWindow.Advice("No se pudo ingresar a la base de datos\nIntentelo más tarde.");
+            else
+                _mainWindow.Advice(sqle.Message);
+        }
+        catch(FileNotFoundException)
+        {
+            _mainWindow.Advice("No se encontró el archivo");
+        }
     }
 
     private void OnEntryChanged2Performer(object sender, string name)
@@ -455,7 +481,43 @@ public class Controller
 
     private void OnButtonPerformerData (object sender, EventArgs e) 
     {
-        
+        if(_currentSong == null || _currentSong.Performer == null)
+        {
+            _mainWindow.Advice("No se ha seleccionado una canción");
+            return;
+        }
+        TypeDialog typeDialog = new TypeDialog(null, (_currentSong.Performer.PerformerType is Person) ? false : true );
+
+        typeDialog.TypeChanged += ChangeType;
+    }
+
+    private void ChangeType(object sender, EventArgs e)
+    {
+        try
+        {
+            if(_currentSong.Performer.PerformerType is Group)
+            {
+                Person person = new Person();
+                person.PopularName = _currentSong.Performer.PerformerType.PopularName;
+                person.RealName = _currentSong.Performer.PerformerType.GetSpecialName();
+                person.InitialDate = _currentSong.Performer.PerformerType.InitialDate;
+                person.FinalDate = _currentSong.Performer.PerformerType.FinalDate;
+                _currentSong.Performer.PerformerType = person;
+            }
+            else
+            {
+                Group group = new Group();
+                group.PopularName = _currentSong.Performer.PerformerType.PopularName;
+                group.GroupName = _currentSong.Performer.PerformerType.GetSpecialName();
+                group.InitialDate = _currentSong.Performer.PerformerType.InitialDate;
+                group.FinalDate = _currentSong.Performer.PerformerType.FinalDate;
+                _currentSong.Performer.PerformerType = group;
+            }
+        }
+        catch(NullReferenceException)
+        {
+            _mainWindow.Advice("No se seleccionó una canción");
+        }
     }
 
     private void OnSearchRequest(object sender, string searchRequest)

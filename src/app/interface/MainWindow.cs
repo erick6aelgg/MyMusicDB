@@ -86,9 +86,7 @@ public class MainWindow : Window
 
             adviceDialog.Response += (o, args) =>
             {
-                adviceDialog.Hide();
-                adviceDialog.Dispose();
-                adviceDialog = null;
+                adviceDialog.Hide();    
             };
             
             adviceDialog.SetSizeRequest(150, 100);

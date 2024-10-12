@@ -49,27 +49,19 @@ public class SongInfoBox : Box
         return songPlayBox;
     }
 
-    public string GetArtWorkPath()
-    {
-        return _artWorkPath;
-    }
-
-    public void SetArtWorkPath(string newArtWorkPath)
-    {
-        _artWorkPath = newArtWorkPath;
-    }
-
-    public void UpdateArtWork(string artWorkPath, int size = 200)
+    public void UpdateArtWork(byte[] imagesBytes, int size = 200)
     {   
-        _artWorkPath = artWorkPath;
-        _pixbuf = new Gdk.Pixbuf(_artWorkPath);
-        Gdk.Pixbuf resize = _pixbuf.ScaleSimple(size, size, Gdk.InterpType.Bilinear);
-        _image.Pixbuf = resize;
+        using (var stream = new System.IO.MemoryStream(imagesBytes))
+        {
+            _pixbuf = new Gdk.Pixbuf(stream);
+            Gdk.Pixbuf resizedPixbuf = _pixbuf.ScaleSimple(size, size, Gdk.InterpType.Bilinear);
+            _image.Pixbuf = resizedPixbuf;
+        }
     }
 
     public void Resize(object sender, SizeAllocatedArgs args)
     {
-        if(File.Exists(_artWorkPath))
+        if(_pixbuf != null)
         {
             int size = args.Allocation.Width/5;
             Gdk.Pixbuf imgPixbuf = _pixbuf.ScaleSimple(size, size, Gdk.InterpType.Bilinear);

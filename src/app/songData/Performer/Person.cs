@@ -20,4 +20,9 @@ public class Person : PerformerType
         RealName = dbm.GetRealNameByIdPerson(Id_PerformerType);
         Groups = dbm.GetGroupNamesByIdPerson(Id_PerformerType);
     }
+
+    public override string GetSpecialName()
+    {
+        return RealName;
+    }
 }
