@@ -533,8 +533,9 @@ public class Controller
     {
         DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
         try
-        {
-            double lenght = (double)dbm.GetRolasCount(); 
+        {   
+            QueryTranslator qt = new QueryTranslator();
+            double lenght = (double)dbm.GetRolasCount(qt.ToQuery(_currentQuery, true)); 
 
             _totalPages = (uint)Math.Ceiling(lenght/_limit);
             _mainWindow.UpdateTotalPages($"{_totalPages}");
@@ -550,7 +551,7 @@ public class Controller
             if(string.IsNullOrEmpty(_currentQuery))
                 idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit);
             else
-                idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit, new QueryTranslator().ToQuery(_currentQuery));
+                idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit, qt.ToQuery(_currentQuery));
             
             _mainWindow.GetSongListView().Clear();
 

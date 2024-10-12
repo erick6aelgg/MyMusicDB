@@ -11,7 +11,6 @@ using System.Text.RegularExpressions;
 
 public class QueryTranslator
 {
-    private StringBuilder baseQuery;
     private string setOfConditions;
     private string paramValue;
     private string connectors;
@@ -23,18 +22,34 @@ public class QueryTranslator
         connectors = @"\s+([|&])\s+";
         paramValue = @"(?<field>[tpaygn]):(?<value>[^\|&]+)";
         order = @"o:(?<orderField>[tpaygn])";
-
-        baseQuery = new StringBuilder();
-        baseQuery.Append("SELECT rolas.id_rola, rolas.title, performers.name AS performer_name, albums.name AS album_name ");
-        baseQuery.Append("FROM rolas ");
-        baseQuery.Append("INNER JOIN performers ON rolas.id_performer = performers.id_performer ");
-        baseQuery.Append("INNER JOIN albums ON rolas.id_album = albums.id_album ");
     }
 
-    public string ToQuery(string input)
+    private void CountQuery(StringBuilder sb)
+    {
+        sb.Append("SELECT COUNT (*) ");
+        QueryBody(sb);
+    }
+
+    private void SelectQuery(StringBuilder sb)
+    {
+        sb.Append("SELECT rolas.id_rola, rolas.title, performers.name AS performer_name, albums.name AS album_name ");
+        QueryBody(sb);
+    }
+
+    private void QueryBody(StringBuilder sb)
+    {
+        sb.Append("FROM rolas ");
+        sb.Append("INNER JOIN performers ON rolas.id_performer = performers.id_performer ");
+        sb.Append("INNER JOIN albums ON rolas.id_album = albums.id_album ");
+    }
+
+    public string ToQuery(string input, bool count = false)
     {
         StringBuilder finalQuery = new StringBuilder();
-        finalQuery.Append(baseQuery.ToString());
+        if(count)
+            CountQuery(finalQuery);
+        else
+            SelectQuery(finalQuery);
 
         if (string.IsNullOrEmpty(input))
         {
@@ -42,7 +57,13 @@ public class QueryTranslator
             return finalQuery.ToString();
         }
 
-        string cleanInput = input.Trim();
+        string orderField = "";
+        var orderMatch = Regex.Match(input, order);
+        if (orderMatch.Success)
+        {
+            orderField = orderMatch.Groups["orderField"].Value.Trim();
+            input = Regex.Replace(input, order, "").Trim();
+        }
 
         bool isFirstSet = true;
 
@@ -56,7 +77,7 @@ public class QueryTranslator
 
             if (set == "|" || set == "&")
             {
-                finalQuery.Append($" {set} ");
+                finalQuery.Append(set == "|"? "|" : "&");
                 continue;
             }
 
@@ -69,10 +90,9 @@ public class QueryTranslator
             isFirstSet = false;
         }
 
-        var orderMatch = Regex.Match(input, order);
         if (orderMatch.Success)
         {
-            string orderField = orderMatch.Groups["orderField"].Value.Trim();
+            orderField = orderMatch.Groups["orderField"].Value.Trim();
             finalQuery.Append(" ORDER BY ");
 
             switch (orderField)
@@ -126,7 +146,7 @@ public class QueryTranslator
             if (!isFirstSubSet && currentConnector != null)
             {
                 conditionsQuery.Append(currentConnector);
-                currentConnector = null;
+                currentConnector = "";
             }
 
             var conditionMatch = Regex.Match(condition, paramValue);

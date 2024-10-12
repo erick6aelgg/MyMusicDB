@@ -1,0 +1,14 @@
+------------------------------------------------------------------------------
+Para buscar por algun filtro:
+
+t:Titulo (Texto)
+a:Album (Texto)
+p:Performer (Intérprete) (Texto)
+g:Género (Texto)
+y:Año (Número)
+n:Track (Número)
+
+------------------------------------------------------------------------------
+En el caso de texto, busca canciones que tengan coincidencias con lo insertado
+En el caso de números, busca el número exacto.
+------------------------------------------------------------------------------

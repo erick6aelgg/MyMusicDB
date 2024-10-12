@@ -107,10 +107,12 @@ public class DatabaseManager{
 
 /// ------------------------------ Database Info ------------------------------ ///
 
-    public uint GetRolasCount(string query = "SELECT COUNT(*) FROM rolas;")
+    public uint GetRolasCount(string query = "SELECT COUNT(*) FROM rolas")
     {
         DatabaseCheck();
         uint rolasCount = 0;
+        query = query + ";";
+        
         using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
         {
             connection.Open();
@@ -154,9 +156,9 @@ public class DatabaseManager{
         using(var connection = new SQLiteConnection(_connectionStr))
         {
             connection.Open();
-            
+
             query = query + " LIMIT @limit OFFSET @offset;";
-            
+
             using(SQLiteCommand command = new SQLiteCommand(query, connection))
             {
                 command.Parameters.AddWithValue("@limit", limit);
