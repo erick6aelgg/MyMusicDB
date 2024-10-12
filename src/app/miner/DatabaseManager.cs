@@ -927,7 +927,7 @@ public class DatabaseManager{
         using(SQLiteConnection connection = new SQLiteConnection(_connectionStr))
         {
             connection.Open();
-            string query = $"UPDATE {table} SET {updateType} = @new_value WHERE id_rola = @id;";
+            string query = $"UPDATE {table} SET {updateType} = @new_value WHERE id_rola = @id_rola;";
             using (SQLiteCommand command = new SQLiteCommand(query, connection))
             {
                 command.Parameters.AddWithValue($"@id_rola", id_rola);
