@@ -156,6 +156,7 @@ public class DatabaseManager{
             connection.Open();
             
             query = query + " LIMIT @limit OFFSET @offset;";
+            
             using(SQLiteCommand command = new SQLiteCommand(query, connection))
             {
                 command.Parameters.AddWithValue("@limit", limit);

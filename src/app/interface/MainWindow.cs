@@ -92,12 +92,11 @@ public class MainWindow : Window
             adviceDialog.SetSizeRequest(150, 100);
 
             Label dialogLabel = new Label(message);
+            dialogLabel.Selectable = true;
             adviceDialog.ContentArea.PackStart(dialogLabel, true, false, 1);
             dialogLabel.Show();
             adviceDialog.ShowAll();
         }
-            
-        
     }
 
     /// ------------------------- Boxes ------------------------- ///

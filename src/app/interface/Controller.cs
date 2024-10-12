@@ -5,6 +5,7 @@ using System.Data.SQLite;
 using MusicDatabase.miner;
 using SongData;
 using SongData.performer;
+using MusicDatabase.compilator;
 using System.Reflection;
 using System.Collections.Generic;
 using System.Threading;
@@ -16,11 +17,10 @@ public class Controller
     private MainWindow _mainWindow;
     private DirectoryManager _directoryManager;
     private Song _currentSong;
+    string _currentQuery;
     private uint _currentPage;
     private uint _limit;
     private uint _totalPages;
-
-    bool filter;
 
     public Controller()
     {
@@ -29,6 +29,7 @@ public class Controller
         _currentPage = 1;
         _limit = 30;
         _totalPages = 1;
+        _currentQuery = "";
 
         _mainWindow = new MainWindow();
         try
@@ -38,8 +39,6 @@ public class Controller
         {
             _mainWindow.Advice("No se encontró la imagen en los recursos.");
         }
-
-        
 
         _mainWindow.ChangeDirectoryClicked += OnChangeDirectory;
         _mainWindow.MineDirectoryClicked += OnMineDirectory;
@@ -123,7 +122,6 @@ public class Controller
         DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
         Miner miner = new Miner(dbm);
         miner.Mine(_directoryManager.GetDirectoryPath());
-
 
         RechargeSongListView();
     }
@@ -522,16 +520,8 @@ public class Controller
 
     private void OnSearchRequest(object sender, string searchRequest)
     {
-        if(string.IsNullOrEmpty(searchRequest))
-        {
-            filter = false;
-            RechargeSongListView();
-        }
-        else
-        {
-            filter = true;
-            RechargeSongListView(searchRequest);
-        }
+        _currentQuery = searchRequest;
+        RechargeSongListView();
     }
 
     private void OnRechargeRequest(object sender, EventArgs e)
@@ -539,7 +529,7 @@ public class Controller
         RechargeSongListView();
     }
 
-    private void RechargeSongListView(string queryEntry = "")
+    private void RechargeSongListView()
     {
         DatabaseManager dbm = new DatabaseManager(_directoryManager.GetAppSettingsPath());
         try
@@ -557,10 +547,10 @@ public class Controller
 
 
             List<int> idList = new List<int>();
-            if(!filter)
+            if(string.IsNullOrEmpty(_currentQuery))
                 idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit);
             else
-                idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit, dbm.QueryByOrder());
+                idList = dbm.GetIdRolasList(_limit, (_currentPage-1)*_limit, new QueryTranslator().ToQuery(_currentQuery));
             
             _mainWindow.GetSongListView().Clear();
 
