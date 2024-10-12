@@ -24,6 +24,8 @@ public class MainWindow : Window
     public event EventHandler<EventArgs> PreviousPageClicked;
     public event EventHandler<string> SearchPageKeyPress;
     public event EventHandler<EventArgs> NextPageClicked;
+    public event EventHandler<DeleteEventArgs> DeleteEvent_;
+
 
     public SongInfoBox GetSongInfoBox(){ return songInfoBox; }
     public SongListView GetSongListView(){ return songListView; }
@@ -43,8 +45,15 @@ public class MainWindow : Window
         MainBoxSetup();
         Add(mainBox);
 
-        DeleteEvent += delegate { Application.Quit(); };
+        DeleteEvent += OnDeleteEvent;
         ShowAll();
+    }
+
+    public void OnDeleteEvent(object sender, DeleteEventArgs args)
+    {
+        DeleteEvent_?.Invoke(sender, args);
+        Application.Quit();
+        args.RetVal = true;
     }
 
     public int GetWidth()

@@ -6,6 +6,7 @@ using MusicDatabase.miner;
 using SongData;
 using SongData.performer;
 using MusicDatabase.compilator;
+using MusicDatabase.musicPlayer;
 using System.Reflection;
 using System.Collections.Generic;
 using System.Threading;
@@ -21,6 +22,7 @@ public class Controller
     private uint _currentPage;
     private uint _limit;
     private uint _totalPages;
+    private MusicPlayer _musicPlayer;
 
     public Controller()
     {
@@ -40,6 +42,7 @@ public class Controller
             _mainWindow.Advice("No se encontró la imagen en los recursos.");
         }
 
+        _mainWindow.DeleteEvent_ += StopMusic;
         _mainWindow.ChangeDirectoryClicked += OnChangeDirectory;
         _mainWindow.MineDirectoryClicked += OnMineDirectory;
         _mainWindow.SearchRequestClicked += OnSearchRequest;
@@ -60,7 +63,9 @@ public class Controller
         _mainWindow.GetPerformerDataBox().entryChanged3 += OnEntryChanged3Performer;
         _mainWindow.GetPerformerDataBox().entryChanged4 += OnEntryChanged4Performer;
         _mainWindow.GetPerformerDataBox().buttonPress += OnButtonPerformerData;
-
+        
+        _mainWindow.GetSongInfoBox().GetSongPlayBox().PlayPauseButtonClicked += PlayMusic;
+        _mainWindow.GetSongInfoBox().GetSongPlayBox().StopButtonClicked += StopMusic;
     }
 
     /// ------------------------- Directory Select ------------------------- ///
@@ -143,9 +148,20 @@ public class Controller
                 {
                     byte[] imageBytes = ImageManager.GetArkWorkBytes(_currentSong.SongPath);
                     if(imageBytes != null)
-                        _mainWindow.GetSongInfoBox().UpdateArtWork(imageBytes, _mainWindow.GetWidth()/5); 
-
+                        _mainWindow.GetSongInfoBox().UpdateArtWork(imageBytes, _mainWindow.GetWidth()/5);
+                    else
+                    {
+                        try
+                        {
+                            _mainWindow.GetSongInfoBox().UpdateArtWork(ImageManager.ImageToBytes(GetIconPath()), _mainWindow.GetWidth()/5);
+                        }
+                        catch(FileNotFoundException)
+                        {
+                            _mainWindow.Advice("No se encontró la imagen en recursos");
+                        }
+                    }
                 }
+                
             }
             UpdateSongDataEntry();
             UpdatePerformerDataEntry();
@@ -633,6 +649,41 @@ public class Controller
         else
         {
             _mainWindow.Advice("No puedes avanzar de esta página");
+        }
+    }
+
+    private void PlayMusic(object sender, EventArgs e)
+    {   
+        try
+        {
+            string mp3path = _currentSong.SongPath;
+            if(_musicPlayer != null)
+                StopMusic(sender, e);
+
+            _musicPlayer = new MusicPlayer();
+            _musicPlayer.Play(mp3path);
+            
+        }
+        catch(NullReferenceException)
+        {
+            _mainWindow.Advice("No se seleccionó una canción");
+        }
+        catch(FileNotFoundException)
+        {
+            _mainWindow.Advice("No se encontró el archivo");
+        }
+        catch(Exception)
+        {
+            _mainWindow.Advice("Ocurrió un error");
+        }
+    }
+
+    private void StopMusic(object sender, EventArgs e)
+    {
+        if(_musicPlayer != null)
+        {
+        _musicPlayer.Stop();
+        _musicPlayer = null;
         }
     }
 
